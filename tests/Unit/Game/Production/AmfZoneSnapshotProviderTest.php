@@ -40,7 +40,7 @@ final class AmfZoneSnapshotProviderTest extends TestCase
         $mockZones = Mockery::mock(ZoneParserService::class);
         $mockZones->expects('parse')->with('raw_amf_zone')->andReturn([
             'errorCode' => 0,
-            'buildings' => [],
+            'buildings' => [['buildingGrid' => 6431, 'buildingName_string' => 'IronMine']],
         ]);
 
         $account->expects('update')
