@@ -13,6 +13,7 @@ use App\Models\MarketSyncLog;
 use App\Services\MarketCacheService;
 use App\Services\MarketServerVerificationService;
 use App\Services\MarketSyncService;
+use App\Services\TsoAuthService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Throwable;
@@ -35,6 +36,7 @@ final class MarketServerService
         private readonly MarketSyncService $sync,
         private readonly MarketSettingsService $settings,
         private readonly ServerPresetProvider $presets,
+        private readonly TsoAuthService $authService,
     ) {}
 
     /**
@@ -249,6 +251,8 @@ final class MarketServerService
         if (! $account) {
             throw MarketOperationException::unprocessable(__('ui.market.api.account_not_found'));
         }
+
+        $this->authService->clearCooldown($account);
 
         try {
             return $this->sync->sync($account, $server->server_id, $server);

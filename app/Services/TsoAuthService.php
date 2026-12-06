@@ -512,8 +512,10 @@ class TsoAuthService
         $code = is_array($decoded) && is_string($decoded['code'] ?? null) ? $decoded['code'] : null;
         $state = is_array($decoded) && is_string($decoded['state'] ?? null) ? $decoded['state'] : null;
 
-        if ($status === 401 || $status === 403 || $code === 'invalid_token') {
-            Log::info("[TsoAuth] ULS session probe for account #{$account->id}: HTTP {$status}, alive=no");
+        if (in_array($status, [400, 401, 403, 404], true)
+            || in_array($code, ['invalid_token', 'unknown_realm', 'bad_request'], true)
+        ) {
+            Log::info("[TsoAuth] ULS session probe for account #{$account->id}: HTTP {$status}".($code !== null ? " ({$code})" : '').', alive=no');
 
             return false;
         }

@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Exceptions\AccountSyncException;
 use App\Exceptions\AuthChallengeException;
 use App\Exceptions\GameServerErrorException;
+use App\Exceptions\GameServerMaintenanceException;
 use App\Exceptions\SessionBusyException;
 use App\Exceptions\SessionExpiredException;
 use App\Models\Account;
@@ -213,17 +214,90 @@ final class GameSessionRecoveryTest extends TestCase
         (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
     }
 
-    public function test_sync_initial_network_error_does_not_reset_a_possibly_live_session(): void
+    public function test_sync_initial_verification_or_network_error_reauthenticates_and_connects(): void
     {
         [$recovery, $auth, $amf, $parser] = $this->dependencies();
-        $error = new RuntimeException('Network session read timed out');
+        $error = new RuntimeException('Session verification unavailable (HTTP 522); authentication deferred.');
         $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account)->andThrow($error);
         $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
-        $auth->shouldNotReceive('resetSession');
-        $amf->shouldNotReceive('invalidateSession');
-        $amf->shouldNotReceive('getZone');
-        $this->expectExceptionObject($error);
-        (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $amf->shouldReceive('getZone')->once()->with($this->account)->andReturn('fresh-zone');
+        $amf->shouldReceive('getFriendList')->once()->with($this->account)->andReturn('friends');
+        $parser->shouldReceive('parse')->with('fresh-zone')->once()->andReturn([
+            'errorCode' => 0,
+            'buildings' => [['id' => 1]],
+            'userID' => 123,
+        ]);
+        $parser->shouldReceive('parse')->with('friends')->once()->andReturn([
+            'errorCode' => 0,
+            'friends' => [],
+        ]);
+
+        $zone = (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
+
+        $this->assertSame(123, $zone['userID']);
+    }
+
+    public function test_sync_zone_fetch_runtime_error_reauthenticates_once_and_connects(): void
+    {
+        [$recovery, $auth, $amf, $parser] = $this->dependencies();
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account);
+        $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $attempt = 0;
+        $amf->shouldReceive('getZone')
+            ->twice()
+            ->with($this->account)
+            ->andReturnUsing(function () use (&$attempt): string {
+                $attempt++;
+                if ($attempt === 1) {
+                    throw new RuntimeException('Load server authentication unavailable (HTTP 522).');
+                }
+
+                return 'recovered-zone';
+            });
+        $amf->shouldReceive('getFriendList')->once()->with($this->account)->andReturn('friends');
+        $parser->shouldReceive('parse')->with('recovered-zone')->once()->andReturn([
+            'errorCode' => 0,
+            'buildings' => [['id' => 1]],
+            'userID' => 456,
+        ]);
+        $parser->shouldReceive('parse')->with('friends')->once()->andReturn([
+            'errorCode' => 0,
+            'friends' => [],
+        ]);
+
+        $zone = (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
+
+        $this->assertSame(456, $zone['userID']);
+    }
+
+    public function test_sync_initial_session_busy_and_maintenance_do_not_reset_session(): void
+    {
+        foreach ([
+            SessionBusyException::forAccount($this->account->id, 'login', 1),
+            GameServerMaintenanceException::fromResponse(503, '{"code":"maintenance"}'),
+        ] as $exception) {
+            [$recovery, $auth, $amf, $parser] = $this->dependencies();
+            $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account)->andThrow($exception);
+            $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
+            $auth->shouldNotReceive('resetSession');
+            $amf->shouldNotReceive('invalidateSession');
+            $amf->shouldNotReceive('getZone');
+
+            try {
+                (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
+                $this->fail('Expected exception to propagate without session reset.');
+            } catch (\Throwable $caught) {
+                $this->assertSame($exception, $caught);
+            }
+        }
     }
 
     public function test_sync_zone_session_busy_does_not_trigger_relogin(): void

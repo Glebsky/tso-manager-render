@@ -112,6 +112,23 @@ final class TsoPlayPageParserTest extends TestCase
         $this->assertSame('https://login.thesettlersonline.com/v1/territories/ru/realms/2', $result['bburl']);
     }
 
+    public function test_prefers_uls_url_over_legacy_bb_when_uls_flag_is_true(): void
+    {
+        $html = <<<'HTML'
+        <html>
+            <script>
+                function getFlashVars() {
+                    return "dsoAuthToken=tok123&dsoAuthUser=usr456&bb=https%3A%2F%2Fr02-ls.thesettlersonline.ru%2F&uls=true&ls=https%3A%2F%2Flogin.thesettlersonline.com&territory=RU&realm=2";
+                }
+            </script>
+        </html>
+        HTML;
+
+        $result = $this->parser->parse($html);
+
+        $this->assertSame('https://login.thesettlersonline.com/v1/territories/ru/realms/2', $result['bburl']);
+    }
+
     public function test_throws_exception_when_tokens_are_missing(): void
     {
         $html = '<html><body><h3>Maintenance in progress</h3></body></html>';

@@ -200,4 +200,18 @@ final class TsoAuthTransportUnknownTest extends TestCase
 
         $this->assertNull(Cache::get('tso:session_ok:984201'));
     }
+
+    public function test_uls_unknown_realm_triggers_login(): void
+    {
+        $account = $this->account('/uls-unknown-realm/v1/territories/en/realms/2');
+        $account->shouldReceive('refresh')->once()->andReturnSelf();
+        $service = $this->service();
+        $service->shouldReceive('login')->once()->with($account)->andReturn([]);
+
+        $service->ensureAuthenticated($account);
+
+        $reqs = $this->server->requests();
+        $this->assertCount(1, $reqs);
+        $this->assertSame('/uls-unknown-realm/v1/territories/en/realms/2/zones/0', $reqs[0]['path']);
+    }
 }
