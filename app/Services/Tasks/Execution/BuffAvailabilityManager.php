@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
 class BuffAvailabilityManager
 {
     /** Session errors are recovered by the caller's GameSessionGuard, never swallowed here. */
-    private const array SESSION_ERROR_CODES = [1005, 1012];
+    private const array SESSION_ERROR_CODES = [1001, 1005, 1012];
 
     /** Name fields of a star-menu stack read by findAndDeduct() and isNameMatch(). */
     private const array STATE_BUFF_NAME_KEYS = ['buffName_string', 'name_string', 'buff_raw_name', 'name', 'resourceName_string'];
@@ -33,6 +33,9 @@ class BuffAvailabilityManager
      * @param  array<string, mixed>  $payload
      *
      * @throws BuffUnavailableException
+     * @throws GameServerErrorException
+     * @throws SessionBusyException
+     * @throws SessionExpiredException
      */
     public function checkAndAcquire(Account $account, array $payload): BuffAcquisitionResult
     {
@@ -328,6 +331,10 @@ class BuffAvailabilityManager
 
     /**
      * @return list<array<string, mixed>>|null
+     *
+     * @throws GameServerErrorException
+     * @throws SessionBusyException
+     * @throws SessionExpiredException
      */
     private function refreshZoneFromServer(Account $account): ?array
     {

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Exceptions\GameServerErrorException;
 use App\Models\Account;
 use App\Models\ScheduledTask;
+use App\Services\Tasks\Execution\BuffAvailabilityManager;
 use App\Services\TsoAmfService;
 use App\Services\TsoAuthService;
 use App\Services\ZoneParserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
 use Mockery;
 use Mockery\MockInterface;
@@ -163,6 +166,119 @@ class HomeZoneCacheBuffTest extends TestCase
 
         $this->assertSame(['completed'], $this->stepStatuses($task));
         $this->assertGreaterThanOrEqual(2, $this->zoneReads, 'The zone is read again on the taken-over session.');
+    }
+
+    public function test_zone_init_1001_on_buff_availability_refresh_recovers_and_completes_apply_buff(): void
+    {
+        $account = $this->account([self::building(1500)], now()->subMinutes(5), availableBuffs: []);
+        $this->zoneQueue = ['zone_init', 'enter_ok', 'live_zone'];
+        $this->parsed['zone_init'] = ['errorCode' => 1001];
+        $this->parsed['enter_ok'] = ['errorCode' => 0, 'buildings' => [self::building(1500)]];
+        $this->parsed['live_zone'] = $this->liveZone([self::building(1500)]);
+        $task = $this->buffSequence($account, [1500]);
+
+        $this->amfMock->shouldNotReceive('invalidateSession');
+        $this->amfMock->shouldNotReceive('resetClient');
+        $this->authMock->shouldNotReceive('resetSession');
+        $this->amfMock->shouldReceive('applyBuff')->once()->with(Mockery::any(), 1500, 11, 22, 1)->andReturn('buff_ok');
+
+        Artisan::call('tso:execute-tasks');
+
+        $this->assertSame(['completed'], $this->stepStatuses($task));
+        $this->assertSame(3, $this->zoneReads);
+    }
+
+    public function test_zone_init_1001_on_buff_availability_refresh_throws_without_saving_depleted_or_refreshed_flag(): void
+    {
+        $account = $this->account([self::building(1500)], now()->subMinutes(5), availableBuffs: []);
+        $this->parsed['live_zone'] = ['errorCode' => 1001];
+
+        $payload = [
+            'target_scope' => 'self',
+            'grid' => 1500,
+            'unique_id1' => 11,
+            'unique_id2' => 22,
+            'buff_raw_name' => 'ProductivityBuffLvl3',
+            'amount' => 1,
+            'task_id' => 77,
+            'execution_token' => 'tok-1001',
+        ];
+
+        $manager = $this->app->make(BuffAvailabilityManager::class);
+
+        $this->expectException(GameServerErrorException::class);
+        $this->expectExceptionCode(1001);
+
+        try {
+            $manager->checkAndAcquire($account, $payload);
+        } finally {
+            $this->assertFalse(
+                Cache::has("buff_avail:{$account->id}:77:tok-1001"),
+                'A 1001 during refresh must not persist depleted or refreshed_from_server=true.',
+            );
+        }
+    }
+
+    public function test_zone_init_1001_on_resolve_home_zone_data_releases_buff_recovers_and_completes(): void
+    {
+        $twoBuffs = [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 2, 'buffName_string' => 'ProductivityBuffLvl3']];
+        $account = $this->account([self::building(1500), self::building(1600)], now()->subMinutes(20), availableBuffs: $twoBuffs);
+        $this->zoneQueue = ['zone_init', 'enter_ok', 'live_zone'];
+        $this->parsed['zone_init'] = ['errorCode' => 1001];
+        $this->parsed['enter_ok'] = ['errorCode' => 0, 'buildings' => [self::building(1500), self::building(1600)]];
+        $this->parsed['live_zone'] = [
+            'errorCode' => 0,
+            'buildings' => [self::building(1500), self::building(1600)],
+            'availableBuffs' => $twoBuffs,
+        ];
+        $task = $this->buffSequence($account, [1500, 1600]);
+
+        $this->amfMock->shouldNotReceive('invalidateSession');
+        $this->amfMock->shouldNotReceive('resetClient');
+        $this->authMock->shouldNotReceive('resetSession');
+        $this->amfMock->shouldReceive('applyBuff')->once()->with(Mockery::any(), 1500, 11, 22, 1)->andReturn('buff_ok');
+        $this->amfMock->shouldReceive('applyBuff')->once()->with(Mockery::any(), 1600, 11, 22, 1)->andReturn('buff_ok');
+
+        Artisan::call('tso:execute-tasks');
+
+        $this->assertSame(['completed', 'completed'], $this->stepStatuses($task));
+        $this->assertSame(3, $this->zoneReads);
+        $account->refresh();
+        $this->assertNotNull($account->last_sync_at);
+        $this->assertTrue($account->last_sync_at->greaterThan(now()->subMinute()));
+    }
+
+    public function test_zone_init_1001_on_revalidate_with_live_home_zone_releases_buff_recovers_and_succeeds(): void
+    {
+        $expiredBuff = ['buffName_string' => 'ProductivityBuffLvl3', 'uniqueId' => 777, 'remaining' => 1200];
+        $twoBuffs = [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 2, 'buffName_string' => 'ProductivityBuffLvl3']];
+        $account = $this->account(
+            [self::building(1500, [$expiredBuff]), self::building(1600)],
+            now()->subMinutes(5),
+            availableBuffs: $twoBuffs,
+        );
+        $this->zoneQueue = ['zone_init', 'enter_ok', 'live_zone'];
+        $this->parsed['zone_init'] = ['errorCode' => 1001];
+        $this->parsed['enter_ok'] = ['errorCode' => 0, 'buildings' => [self::building(1500), self::building(1600)]];
+        $this->parsed['live_zone'] = [
+            'errorCode' => 0,
+            'buildings' => [self::building(1500), self::building(1600)],
+            'availableBuffs' => $twoBuffs,
+        ];
+        $task = $this->buffSequence($account, [1500, 1600]);
+
+        $this->amfMock->shouldNotReceive('invalidateSession');
+        $this->amfMock->shouldNotReceive('resetClient');
+        $this->authMock->shouldNotReceive('resetSession');
+        $this->amfMock->shouldReceive('applyBuff')->once()->with(Mockery::any(), 1500, 11, 22, 1)->andReturn('buff_ok');
+        $this->amfMock->shouldReceive('applyBuff')->once()->with(Mockery::any(), 1600, 11, 22, 1)->andReturn('buff_ok');
+
+        Artisan::call('tso:execute-tasks');
+
+        $this->assertSame(['completed', 'completed'], $this->stepStatuses($task));
+        $this->assertSame(3, $this->zoneReads);
+        $account->refresh();
+        $this->assertSame([], $account->zone_data['buildings'][0]['buffs'] ?? null);
     }
 
     /**

@@ -63,7 +63,7 @@ final readonly class HomeZoneRepository
         try {
             return $this->refresh($account);
         } catch (GameServerErrorException $e) {
-            if ($allowStaleFallback && (int) $e->getCode() === 1001) {
+            if ($allowStaleFallback && ! GameSessionGuard::isActiveFor((int) $account->id) && (int) $e->getCode() === 1001) {
                 $stale = $this->stale($account, $maxStaleAgeSeconds);
                 if ($stale !== null) {
                     Log::warning(sprintf(

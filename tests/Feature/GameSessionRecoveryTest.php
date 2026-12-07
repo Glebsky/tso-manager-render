@@ -312,4 +312,332 @@ final class GameSessionRecoveryTest extends TestCase
         $this->expectExceptionObject($busy);
         (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
     }
+
+    public function test_is_active_for_tracks_guard_scope_and_clears_on_return(): void
+    {
+        [$recovery] = $this->dependencies();
+        $guard = new GameSessionGuard($recovery);
+        $otherAccount = Account::create(['username' => 'other_account', 'password' => 'fixture', 'region' => 'ru']);
+        $accountId = (int) $this->account->id;
+        $otherId = (int) $otherAccount->id;
+
+        $this->assertFalse(GameSessionGuard::isActiveFor($accountId));
+        $this->assertFalse(GameSessionGuard::isActiveFor($otherId));
+
+        $result = $guard->run($this->account, 'probe_active', function () use ($guard, $accountId, $otherId): string {
+            $this->assertTrue(GameSessionGuard::isActiveFor($accountId));
+            $this->assertFalse(GameSessionGuard::isActiveFor($otherId));
+
+            $nested = $guard->run($this->account, 'nested', function () use ($accountId): string {
+                $this->assertTrue(GameSessionGuard::isActiveFor($accountId));
+
+                return 'nested-ok';
+            });
+
+            $this->assertSame('nested-ok', $nested);
+            $this->assertTrue(GameSessionGuard::isActiveFor($accountId));
+
+            return 'done';
+        });
+
+        $this->assertSame('done', $result);
+        $this->assertFalse(GameSessionGuard::isActiveFor($accountId));
+        $this->assertFalse(GameSessionGuard::isActiveFor($otherId));
+    }
+
+    public function test_is_active_for_clears_after_uncaught_exception(): void
+    {
+        [$recovery] = $this->dependencies();
+        $guard = new GameSessionGuard($recovery);
+        $accountId = (int) $this->account->id;
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('boom');
+
+        try {
+            $guard->run($this->account, 'probe_exception', function () use ($accountId): string {
+                $this->assertTrue(GameSessionGuard::isActiveFor($accountId));
+
+                throw new RuntimeException('boom');
+            });
+        } finally {
+            $this->assertFalse(GameSessionGuard::isActiveFor($accountId));
+        }
+    }
+
+    public function test_1001_recovery_triggers_takeover_when_enter_home_zone_returns_1012(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldNotReceive('resetSession');
+        $auth->shouldNotReceive('ensureAuthenticated');
+        $amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $amf->shouldNotReceive('resetClient');
+        $amf->shouldReceive('getZone')->times(4)->with($this->account)->andReturn('superseded', 'superseded', 'superseded', 'ready');
+        $parser->shouldReceive('parse')->with('superseded')->times(3)->andReturn(['errorCode' => 1012]);
+        $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+    }
+
+    public function test_1001_recovery_triggers_takeover_then_single_relogin_when_enter_home_zone_stays_1012(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        // 1 from takeOver renewGameIdentity + 1 from relogin reset
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(7)->with($this->account)->andReturn(
+            'superseded', 'superseded', 'superseded',
+            'still-1012', 'still-1012', 'still-1012',
+            'ready'
+        );
+        $parser->shouldReceive('parse')->with('superseded')->times(3)->andReturn(['errorCode' => 1012]);
+        $parser->shouldReceive('parse')->with('still-1012')->times(3)->andReturn(['errorCode' => 1012]);
+        $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+    }
+
+    public function test_1001_recovery_on_attempt_2_performs_single_relogin_when_enter_home_zone_returns_1012(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        // 1 from attempt 2 renewGameIdentity + 1 from relogin reset
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(5)->with($this->account)->andReturn(
+            'ready-1',
+            'superseded', 'superseded', 'superseded',
+            'ready-2'
+        );
+        $parser->shouldReceive('parse')->with('ready-1')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+        $parser->shouldReceive('parse')->with('superseded')->times(3)->andReturn(['errorCode' => 1012]);
+        $parser->shouldReceive('parse')->with('ready-2')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+            if (++$calls <= 2) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(3, $calls);
+    }
+
+    public function test_1001_recovery_aborts_without_replay_when_1012_exhausts_takeover_and_relogin(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(9)->with($this->account)->andReturn('superseded');
+        $parser->shouldReceive('parse')->with('superseded')->times(9)->andReturn(['errorCode' => 1012]);
+
+        $calls = 0;
+
+        try {
+            (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+                $calls++;
+
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            });
+            $this->fail('Expected GameServerErrorException(1012)');
+        } catch (GameServerErrorException $e) {
+            $this->assertSame(1012, $e->getCode());
+            $this->assertSame(1, $calls);
+        }
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function sessionRejectionBooleanModes(): array
+    {
+        return [
+            'game error 1005' => [false],
+            'session expired exception' => [true],
+        ];
+    }
+
+    #[DataProvider('sessionRejectionBooleanModes')]
+    public function test_1001_recovery_triggers_single_relogin_when_enter_home_zone_rejects_session(bool $throwExpired): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+
+        if ($throwExpired) {
+            $step = 0;
+            $amf->shouldReceive('getZone')->twice()->with($this->account)->andReturnUsing(function () use (&$step): string {
+                $step++;
+                if ($step === 1) {
+                    throw new SessionExpiredException('fixture session expired during zone confirmation');
+                }
+
+                return 'ready';
+            });
+            $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+        } else {
+            $amf->shouldReceive('getZone')->twice()->with($this->account)->andReturn('rejected-1005', 'ready');
+            $parser->shouldReceive('parse')->with('rejected-1005')->once()->andReturn(['errorCode' => 1005]);
+            $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+        }
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+    }
+
+    /** @return array<string, array{bool, class-string<\Throwable>}> */
+    public static function sessionRejectionModes(): array
+    {
+        return [
+            'game error 1005' => [false, GameServerErrorException::class],
+            'session expired exception' => [true, SessionExpiredException::class],
+        ];
+    }
+
+    /** @param  class-string<\Throwable>  $expectedException */
+    #[DataProvider('sessionRejectionModes')]
+    public function test_1001_recovery_aborts_without_replay_when_already_relogged_in_and_enter_home_zone_rejects_session(bool $throwExpired, string $expectedException): void
+    {
+        config(['game.tasks.max_action_attempts' => 4, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        // Attempt 1 throws SessionExpiredException -> uses the single forced relogin.
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        // 1 from relogin reset + 1 from attempt 2 renewGameIdentity
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+
+        if ($throwExpired) {
+            $step = 0;
+            $amf->shouldReceive('getZone')->twice()->with($this->account)->andReturnUsing(function () use (&$step): string {
+                $step++;
+                if ($step === 1) {
+                    return 'ready-after-relogin';
+                }
+
+                throw new SessionExpiredException('expired again after relogin');
+            });
+            $parser->shouldReceive('parse')->with('ready-after-relogin')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+        } else {
+            $amf->shouldReceive('getZone')->twice()->with($this->account)->andReturn('ready-after-relogin', 'rejected-1005');
+            $parser->shouldReceive('parse')->with('ready-after-relogin')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+            $parser->shouldReceive('parse')->with('rejected-1005')->once()->andReturn(['errorCode' => 1005]);
+        }
+
+        $calls = 0;
+
+        try {
+            (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+                $calls++;
+                if ($calls === 1) {
+                    throw new SessionExpiredException('initial expired');
+                }
+
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            });
+            $this->fail('Expected rejection exception');
+        } catch (\Throwable $e) {
+            $this->assertInstanceOf($expectedException, $e);
+            if ($e instanceof GameServerErrorException) {
+                $this->assertSame(1005, $e->getCode());
+            }
+            $this->assertSame(2, $calls, 'Must NOT replay action after relogin budget exhausted');
+        }
+    }
+
+    /** @return array<string, array{string, array<string, mixed>|null, int, class-string<\Throwable>}> */
+    public static function failingZoneConfirmationsDuring1001(): array
+    {
+        return [
+            '1001 exhausted' => ['still-1001', ['errorCode' => 1001], 3, GameServerErrorException::class],
+            'empty buildings' => ['empty-zone', ['errorCode' => 0, 'buildings' => []], 1, RuntimeException::class],
+            'transport runtime exception' => ['throw-runtime', null, 1, RuntimeException::class],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $parsedZone
+     * @param  class-string<\Throwable>  $expectedException
+     */
+    #[DataProvider('failingZoneConfirmationsDuring1001')]
+    public function test_1001_recovery_aborts_immediately_without_replay_when_enter_home_zone_fails(string $rawZone, ?array $parsedZone, int $reads, string $expectedException): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldNotReceive('resetSession');
+        $auth->shouldNotReceive('ensureAuthenticated');
+        $amf->shouldNotReceive('invalidateSession');
+        $amf->shouldNotReceive('resetClient');
+
+        if ($parsedZone === null) {
+            $amf->shouldReceive('getZone')->times($reads)->with($this->account)->andThrow(new RuntimeException('transport timeout'));
+        } else {
+            $amf->shouldReceive('getZone')->times($reads)->with($this->account)->andReturn($rawZone);
+            $parser->shouldReceive('parse')->with($rawZone)->times($reads)->andReturn($parsedZone);
+        }
+
+        $calls = 0;
+
+        try {
+            (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'produce_buff', function () use (&$calls): string {
+                $calls++;
+
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            });
+            $this->fail('Expected zone confirmation failure');
+        } catch (\Throwable $e) {
+            $this->assertInstanceOf($expectedException, $e);
+            $this->assertSame(1, $calls, 'Must NOT replay action when enterHomeZone fails');
+            $this->assertFalse(GameSessionGuard::isActiveFor((int) $this->account->id));
+        }
+    }
 }

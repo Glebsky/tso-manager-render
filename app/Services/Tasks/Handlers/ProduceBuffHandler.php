@@ -27,7 +27,7 @@ use Throwable;
 final readonly class ProduceBuffHandler implements ResultAwareTaskActionHandlerInterface
 {
     /** @var list<int> */
-    private const array SESSION_ERROR_CODES = [1005, 1012];
+    private const array SESSION_ERROR_CODES = [1001, 1005, 1012];
 
     public function __construct(
         private ZoneSnapshotProviderInterface $zones,
@@ -77,7 +77,9 @@ final readonly class ProduceBuffHandler implements ResultAwareTaskActionHandlerI
             throw new InvalidTaskTypeException('Invalid produce_buff parameters.', 422);
         }
 
-        $snapshot = $this->zones->forAccount($account, true);
+        $snapshot = $productionType === 2
+            ? $this->zones->forAccount($account, true)
+            : $this->zones->forAccount($account);
         $initialCode = $snapshot->raw()['errorCode'] ?? null;
         if (($snapshot->raw()['server_response_confirmed'] ?? false) === true
             && is_int($initialCode) && in_array($initialCode, self::SESSION_ERROR_CODES, true)) {

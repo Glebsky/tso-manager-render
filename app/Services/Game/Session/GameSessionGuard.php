@@ -36,6 +36,14 @@ final class GameSessionGuard
     public function __construct(private readonly GameSessionRecovery $recovery) {}
 
     /**
+     * Determine whether an outer session guard is currently active for the account.
+     */
+    public static function isActiveFor(int $accountId): bool
+    {
+        return isset(self::$active[$accountId]);
+    }
+
+    /**
      * @template TResult
      *
      * @param  callable(): TResult  $call
@@ -158,23 +166,18 @@ final class GameSessionGuard
                 }
 
                 if (in_array($code, $zoneInitCodes, true)) {
-                    if ($attempt < $maxAttempts) {
-                        if ($attempt > 1 && ! $tookOver) {
-                            Log::info("[GameSession] {$who}: error {$code} persists on attempt {$attempt}; renewing game identity");
-                            $tookOver = true;
-                            $this->recovery->renewGameIdentity($account, $attemptIdentity);
-                        }
-
-                        $delay = $zoneInitDelay * $attempt;
-                        Log::info("[GameSession] {$who}: zone is initializing (error {$code}); retrying in {$delay}s (attempt {$attempt}/{$maxAttempts})");
-                        Sleep::for($delay)->seconds();
-
-                        continue;
+                    if ($attempt > 1 && ! $tookOver) {
+                        Log::info("[GameSession] {$who}: error {$code} persists on attempt {$attempt}; renewing game identity");
+                        $tookOver = true;
+                        $this->recovery->renewGameIdentity($account, $attemptIdentity);
                     }
 
-                    Log::error("[GameSession] {$who}: zone initialization failed after {$attempt}/{$maxAttempts} attempts");
+                    $delay = $zoneInitDelay * $attempt;
+                    Log::info("[GameSession] {$who}: zone is initializing (error {$code}); retrying in {$delay}s (attempt {$attempt}/{$maxAttempts})");
+                    Sleep::for($delay)->seconds();
+                    $this->confirmHomeZoneForInit($account, $who, $attemptIdentity, $tookOver, $reloggedIn);
 
-                    throw $e;
+                    continue;
                 }
 
                 if ($retryGameError !== null && $retryGameError($e, $attempt)) {
@@ -188,6 +191,47 @@ final class GameSessionGuard
         }
 
         throw new \RuntimeException("{$label} failed.");
+    }
+
+    /**
+     * Confirm home-zone readiness after a zone-initialization backoff, delegating
+     * session takeover (1012) or single forced login (1005 / SessionExpiredException)
+     * within the call's recovery budget.
+     *
+     * @throws Exception
+     */
+    private function confirmHomeZoneForInit(
+        Account $account,
+        string $who,
+        int $attemptIdentity,
+        bool &$tookOver,
+        bool &$reloggedIn,
+    ): void {
+        try {
+            $this->recovery->enterHomeZone($account);
+        } catch (SessionExpiredException|GameServerErrorException $zoneError) {
+            $zoneCode = $zoneError instanceof GameServerErrorException ? (int) $zoneError->getCode() : null;
+
+            if ($zoneCode === 1012 && ! $tookOver) {
+                Log::info("[GameSession] {$who}: home-zone confirmation returned 1012; taking the game session over");
+                $tookOver = true;
+                $this->takeOver($account, $attemptIdentity, $reloggedIn);
+
+                return;
+            }
+
+            if (($zoneError instanceof SessionExpiredException || $zoneCode === 1005 || $zoneCode === 1012) && ! $reloggedIn) {
+                Log::info("[GameSession] {$who}: home-zone confirmation rejected session ({$zoneError->getMessage()}); performing the single forced login");
+                $reloggedIn = true;
+                $this->relogin($account, $tookOver);
+
+                return;
+            }
+
+            Log::error("[GameSession] {$who}: home-zone confirmation failed during zone-init recovery ({$zoneError->getMessage()})");
+
+            throw $zoneError;
+        }
     }
 
     /**

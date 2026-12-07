@@ -21,6 +21,9 @@ use Throwable;
 
 final readonly class CollectDailyLoginRewardHandler implements ResultAwareTaskActionHandlerInterface
 {
+    /** Session errors belong to the outer GameSessionGuard pre-send and mean unknown outcome post-send. */
+    private const array SESSION_ERROR_CODES = [1001, 1005, 1012];
+
     public function __construct(
         private TsoAmfService $amf,
         private ZoneParserService $parser,
@@ -59,7 +62,7 @@ final readonly class CollectDailyLoginRewardHandler implements ResultAwareTaskAc
         // Safe to retry only these pre-send reads. Never use a cached quest pool.
         $data = $this->parser->parse($this->amf->getLatestQuestList($account));
         $code = $this->readErrorCode($data);
-        if (in_array($code, [1005, 1012], true)) {
+        if (in_array($code, self::SESSION_ERROR_CODES, true)) {
             throw new GameServerErrorException($code, GameErrorResolver::getMessage($code));
         }
         $quests = $code === 0 ? $this->selector->quests($data) : null;
@@ -80,7 +83,7 @@ final readonly class CollectDailyLoginRewardHandler implements ResultAwareTaskAc
         try {
             // From here onward, no exception may trigger the outer session retry.
             $code = $this->responses->errorCode($this->amf->sendDailyLoginRewardOk($account, $uid[0], $uid[1]));
-            if ($code === null || in_array($code, [1005, 1012], true)) {
+            if ($code === null || in_array($code, self::SESSION_ERROR_CODES, true)) {
                 return TaskActionResult::failed(__('tasks.daily_login.unknown_outcome'));
             }
             if ($code !== 0) {

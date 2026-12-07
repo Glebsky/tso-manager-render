@@ -17,21 +17,14 @@ final readonly class AmfZoneSnapshotProvider implements ZoneSnapshotProviderInte
     ) {}
 
     /**
-     * Without $forceRefresh any persisted zone with buildings is used (as
-     * before); a live read goes through the guarded, persisted home zone read.
+     * Reuse the persisted home zone while fresh, or perform a guarded live
+     * read and persist it through {@see HomeZoneRepository}.
      *
      * @throws GameServerErrorException
      * @throws Exception
      */
     public function forAccount(Account $account, bool $forceRefresh = false): ZoneSnapshot
     {
-        if (! $forceRefresh && ! empty($account->zone_data)) {
-            $snapshot = ZoneSnapshot::fromData($account->zone_data);
-            if ($snapshot->buildingCount() !== null && $snapshot->buildingCount() > 0) {
-                return $snapshot;
-            }
-        }
-
-        return new ZoneSnapshot($this->homeZones->refresh($account));
+        return new ZoneSnapshot($this->homeZones->get($account, $forceRefresh));
     }
 }
