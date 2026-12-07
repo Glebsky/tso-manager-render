@@ -32,6 +32,7 @@ Laravel 10/11 в пакетах ниже описывают историю ми�
 | [scheduler-reliability](scheduler-reliability/README.md) — Phase 3, надёжность планировщика | SDD | Implemented (WP-01…WP-11); V-10, V-11 — ручная проверка |
 | [php-85-upgrade](php-85-upgrade/README.md) — переход на PHP 8.5 | SDD | Implemented |
 | [session-reuse](session-reuse/README.md) — переиспользование игровой сессии | SpecKit | Частично: чек-листы отмечены не полностью |
+| [auth-stability](auth-stability/README.md) — стабильная авторизация (CipSoft/Ubisoft, ULS) и полнота синхронизации | Однофайловый | Draft |
 | [multi-level-cache](multi-level-cache/plan.md) — многоуровневый кэш | Однофайловый | Implemented |
 | [log-retention-cleanup](log-retention-cleanup/README.md) — очистка системных логов | SDD (без `verification.md`) | Implemented |
 | [lang-optimize](lang-optimize/README.md) — унификация локализации | SDD + `implementation-report.md` | Implemented |
