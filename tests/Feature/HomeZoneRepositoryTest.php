@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
 use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -46,13 +47,26 @@ final class HomeZoneRepositoryTest extends TestCase
         $this->zones = new VersionedZoneCacheInvalidator(Cache::store());
     }
 
-    private function repository(): HomeZoneRepository
+    private function repository(?ZoneParserService $parser = null): HomeZoneRepository
     {
+        $parser ??= $this->parser;
         $auth = Mockery::mock(TsoAuthService::class);
         $auth->shouldNotReceive('ensureAuthenticated');
-        $guard = new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $this->parser, $this->zones, new GameClientIdentity));
+        $guard = new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $parser, $this->zones, new GameClientIdentity));
 
-        return new HomeZoneRepository($this->amf, $this->parser, $guard, $this->zones);
+        return new HomeZoneRepository($this->amf, $parser, $guard, $this->zones);
+    }
+
+    /** @return array<string, mixed> */
+    private function persistedIslandState(Account $account): array
+    {
+        $account->refresh();
+
+        return [
+            'zone' => $account->zone_data,
+            'synced_at' => $account->getRawOriginal('last_sync_at'),
+            'status' => $account->status,
+        ];
     }
 
     private function account(?int $syncedSecondsAgo): Account
@@ -105,6 +119,98 @@ final class HomeZoneRepositoryTest extends TestCase
         $this->assertSame([['id' => 7, 'username' => 'friend']], $stored->zone_data['friends'] ?? null, 'the synced friend list is kept');
         $this->assertNotNull($stored->last_sync_at);
         $this->assertLessThan(5, abs($stored->last_sync_at->diffInSeconds(now())));
+    }
+
+    /** @return array<string, array{int, int}> */
+    public static function emptyZoneReadBudgets(): array
+    {
+        return ['retries disabled' => [1, 1], 'at most one extra read' => [5, 2]];
+    }
+
+    #[DataProvider('emptyZoneReadBudgets')]
+    public function test_empty_live_zone_does_not_replace_the_snapshot_advance_sync_time_or_mark_online(int $budget, int $reads): void
+    {
+        config(['game.tasks.max_action_attempts' => $budget]);
+        $account = $this->account(1200);
+        $account->update(['status' => 'active']);
+        $previous = $this->persistedIslandState($account);
+
+        $this->amf->shouldReceive('getZone')->times($reads)->with($account)->andReturn('empty-zone');
+        $this->parser->shouldReceive('parse')->times($reads)->with('empty-zone')->andReturn([
+            'errorCode' => 0,
+            'buildings' => [],
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('empty zone');
+
+        try {
+            $this->repository()->get($account, forceRefresh: true, allowStaleFallback: false);
+        } finally {
+            $this->assertSame($previous, $this->persistedIslandState($account));
+        }
+    }
+
+    public function test_empty_read_then_ready_fixture_recovers_in_one_call_without_relogin(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.home_zone_cache_ttl_seconds' => 600]);
+        $account = $this->account(1200);
+        $account->update(['status' => 'active']);
+        $previous = $this->persistedIslandState($account);
+        $fixtures = base_path('tests/Fixtures/Amf/');
+        // A valid acknowledgement without an island, then an actual home-zone snapshot.
+        $this->amf->shouldReceive('getZone')->once()->with($account)->ordered()
+            ->andReturn((string) file_get_contents($fixtures.'daily_login_empty.bin'));
+        $this->amf->shouldReceive('getZone')->once()->with($account)->ordered()
+            ->andReturnUsing(function () use ($account, $previous, $fixtures): string {
+                $this->assertSame($previous, $this->persistedIslandState($account));
+
+                return (string) file_get_contents($fixtures.'zone_snapshot_1002.bin');
+            });
+        $repository = $this->repository(app(ZoneParserService::class));
+
+        $ready = $repository->get($account, forceRefresh: true, allowStaleFallback: false);
+
+        $this->assertNotEmpty($ready['buildings']);
+        $stored = $this->persistedIslandState($account);
+        $this->assertSame('online', $stored['status']);
+        $this->assertNotSame($previous['synced_at'], $stored['synced_at']);
+        $this->assertSame($previous['zone']['friends'], $stored['zone']['friends']);
+        $this->assertCount(count($ready['buildings']), $stored['zone']['buildings']);
+        $this->assertSame($stored['zone']['buildings'], $repository->get($account)['buildings']);
+        Sleep::assertSleptTimes(1);
+    }
+
+    /** @return array<string, array{array<string, mixed>}> */
+    public static function unconfirmedZoneResponses(): array
+    {
+        return [
+            'missing result' => [[]],
+            'malformed result' => [['errorCode' => 'unknown']],
+            'boolean is not a result code' => [['errorCode' => false]],
+            'parser default zero, no confirmed response' => [['errorCode' => 0, 'server_response_confirmed' => false]],
+        ];
+    }
+
+    /** @param array<string, mixed> $response */
+    #[DataProvider('unconfirmedZoneResponses')]
+    public function test_unconfirmed_response_is_not_a_ready_island_even_if_it_has_buildings(array $response): void
+    {
+        $account = $this->account(1200);
+        $account->update(['status' => 'active']);
+        $previous = $this->persistedIslandState($account);
+        $this->amf->shouldReceive('getZone')->once()->with($account)->andReturn('unconfirmed');
+        $this->parser->shouldReceive('parse')->once()->with('unconfirmed')->andReturn($response + [
+            'buildings' => [['buildingGrid' => 2, 'buildingName_string' => 'Unconfirmed']],
+        ]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('invalid response');
+        try {
+            $this->repository()->get($account, forceRefresh: true, allowStaleFallback: false);
+        } finally {
+            $this->assertSame($previous, $this->persistedIslandState($account));
+        }
     }
 
     public function test_never_synced_zone_is_read_live(): void

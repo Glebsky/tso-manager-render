@@ -6,8 +6,8 @@ namespace App\Services\Account\Sync;
 
 use App\Exceptions\AccountSyncException;
 use App\Exceptions\AuthChallengeException;
+use App\Exceptions\GameServerMaintenanceException;
 use App\Exceptions\SessionBusyException;
-use App\Exceptions\SessionExpiredException;
 use App\Models\Account;
 use App\Services\Game\Session\GameSessionRecovery;
 use App\Services\TsoAmfService;
@@ -117,18 +117,17 @@ readonly class AccountSyncFetcher
                 Log::warning("[AccountSync] Attempt {$attempt}/{$maxRetries} failed for account #{$account->id}: ".$e->getMessage());
                 $lastException = $e;
 
-                if ($e instanceof AccountSyncException) {
+                if ($e instanceof AccountSyncException
+                    || $e instanceof AuthChallengeException
+                    || $this->authService->isCaptchaOr2faError($e->getMessage())
+                ) {
                     throw $e;
                 }
 
-                if ($e instanceof AuthChallengeException || $this->authService->isCaptchaOr2faError($e->getMessage())) {
-                    throw $e;
-                }
-
-                if ($e instanceof SessionExpiredException
+                if ($this->canAttemptRelogin($e)
                     && $reloginCount < self::MAX_RELOGINS && $attempt < $maxRetries) {
                     $reloginCount++;
-                    $this->relogin($account, "session error during fetch: {$e->getMessage()}");
+                    $this->relogin($account, "sync error during fetch: {$e->getMessage()}");
                 }
             }
 
@@ -188,7 +187,9 @@ readonly class AccountSyncFetcher
     }
 
     /**
-     * Authenticate normally; only a typed session rejection permits the one clean forced login.
+     * Authenticate normally; on verification, transport, or session errors during
+     * sync, reset the stale session and create a fresh one (skipping only human
+     * auth challenges, busy locks, and server maintenance).
      *
      * @throws Exception
      */
@@ -199,19 +200,33 @@ readonly class AccountSyncFetcher
 
             return false;
         } catch (Exception $e) {
-            if ($e instanceof AuthChallengeException || $this->authService->isCaptchaOr2faError($e->getMessage())) {
+            if (! $this->canAttemptRelogin($e)) {
                 throw $e;
             }
 
-            if (! $e instanceof SessionExpiredException) {
-                throw $e;
-            }
-
-            Log::warning("[AccountSync] Initial authentication failed for account #{$account->id}: {$e->getMessage()}. Resetting session state and retrying...");
+            Log::warning("[AccountSync] Initial authentication failed for account #{$account->id}: {$e->getMessage()}. Resetting session state and creating a new session...");
             $this->sessionRecovery->reauthenticate($account);
 
             return true;
         }
+    }
+
+    /**
+     * Determine whether a sync error warrants dropping the stored session and
+     * performing a fresh login. Challenges (CAPTCHA/2FA/cooldown), busy account
+     * locks, and maintenance states must never force a re-login.
+     */
+    private function canAttemptRelogin(Exception $e): bool
+    {
+        if ($e instanceof AccountSyncException
+            || $e instanceof AuthChallengeException
+            || $e instanceof SessionBusyException
+            || $e instanceof GameServerMaintenanceException
+        ) {
+            return false;
+        }
+
+        return ! $this->authService->isCaptchaOr2faError($e->getMessage());
     }
 
     /**

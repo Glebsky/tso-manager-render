@@ -45,6 +45,7 @@ return [
         'fetch_attempt' => 'Fetching market offers (attempt :attempt of :max)...',
         'zone_loading_retry' => 'Game server is still loading the zone (error 1012). Retrying in :delay s...',
         'session_expired_retry' => 'Game session expired (error :code). Re-authenticating and retrying...',
+        'session_recovery_retry' => 'Session check or fetch failed (:error). Creating a new session and retrying...',
         'attempt_failed' => 'Attempt :attempt of :max failed: :error',
         'sync_success' => 'Market sync finished: :count offers received.',
         'sync_failed' => 'Market sync failed: :error',

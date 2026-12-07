@@ -38,9 +38,11 @@ final readonly class TsoPlayPageParser
         $bburl = isset($params['bb']) && is_scalar($params['bb'])
             ? trim((string) $params['bb'])
             : '';
+        $isUls = isset($params['uls']) && is_scalar($params['uls'])
+            && in_array(strtolower(trim((string) $params['uls'])), ['1', 'true'], true);
 
         // CipSoft Unified Load Server (uls=true, ls=https://login.thesettlersonline.com, territory=ru, realm=2)
-        if ($bburl === '' && ! empty($params['ls']) && is_string($params['ls'])
+        if (($isUls || $bburl === '') && ! empty($params['ls']) && is_string($params['ls'])
             && ! empty($params['territory']) && is_scalar($params['territory'])
             && ! empty($params['realm']) && is_numeric($params['realm']) && (int) $params['realm'] > 0
         ) {
