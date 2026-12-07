@@ -70,6 +70,8 @@ return [
     'account.fast_parse_placeholder' => 'Вставьте сюда URL страницы (/play), строку параметров или вывод консоли...',
     'account.fast_parse_success' => 'Параметры успешно распознаны!',
     'account.grid_number' => 'Сетка #{id}',
+        'account.building_new' => 'Новое',
+        'account.building_new_hint' => 'Пока нет в каталоге игры: {id}. Переимпортируйте локализацию игры, чтобы появились название и иконка.',
     'account.guests' => 'Гости',
     'account.howto_console_error' => 'Не удалось найти параметры. Убедитесь, что вы на странице загрузки игры (play)!',
     'account.howto_step1' => 'Перейдите на страницу игры, где идет загрузка самой карты (например,',

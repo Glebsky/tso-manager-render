@@ -70,6 +70,8 @@ return [
     'account.fast_parse_placeholder' => 'Вставте сюди URL сторінки (/play), рядок параметрів або вивід консолі...',
     'account.fast_parse_success' => 'Параметри успішно розпізнано!',
     'account.grid_number' => 'Сітка #{id}',
+        'account.building_new' => 'Нове',
+        'account.building_new_hint' => 'Поки немає в каталозі гри: {id}. Переімпортуйте локалізацію гри, щоб зʼявилися назва та іконка.',
     'account.guests' => 'Гості',
     'account.howto_console_error' => 'Не вдалося знайти параметри. Переконайтеся, що ви на сторінці завантаження гри (play)!',
     'account.howto_step1' => 'Перейдіть на сторінку гри, де відбувається завантаження самої карти (наприклад,',

@@ -182,7 +182,7 @@
 
                 <!-- Buildings Grid -->
                 <div v-if="filteredBuildings.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                    <div v-for="b in filteredBuildings" :key="b.buildingGrid" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between">
+                    <div v-for="(b, bIdx) in filteredBuildings" :key="filteredBuildingKeys[bIdx]" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between">
                         <div class="flex items-start gap-2.5 sm:gap-3">
                             <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-dark-900/50 border border-white/5">
                                 <img v-if="getBuildingIcon(b)" :src="getBuildingIcon(b)" :alt="getBuildingName(b)" width="32" height="32" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" @error="handleBuildingIconError($event, b)">
@@ -195,6 +195,7 @@
                                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                                     <span class="text-[10px] text-white/30 font-mono shrink-0">{{ t('account.grid_number', { id: b.buildingGrid }) }}</span>
                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 whitespace-nowrap shrink-0">{{ t('account.lvl_short') }} {{ b.upgradeLevel || 1 }}</span>
+                                    <span v-if="isNewBuilding(b)" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 whitespace-nowrap shrink-0" :title="t('account.building_new_hint', { id: b.buildingName_string })">{{ t('account.building_new') }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-col items-end gap-2 flex-shrink-0">
@@ -805,7 +806,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { accountsApi } from '../services/api/accounts';
 import { showToast } from '../toast';
 import { t, gameAny, gameAnyLookup } from '../lang';
-import { humanizeGameId, resourceName, buildingName } from '../lang/gameNames';
+import { humanizeGameId, resourceName, buildingName, isKnownBuilding } from '../lang/gameNames';
+import { buildingKeys } from '../utils/buildingKeys';
 import { getGameImageUrl, handleGameImageError } from '../services/gameImageService';
 import Spinner from '../components/Spinner.vue';
 
@@ -1292,6 +1294,8 @@ const account = ref(null);
         };
 
         const getBuildingName = (b) => buildingName(b.buildingName_string || b.buildingName || 'Building');
+const filteredBuildingKeys = computed(() => buildingKeys(filteredBuildings.value));
+const isNewBuilding = (b) => !isKnownBuilding(b.buildingName_string || b.buildingName || '');
 
         const getBuildingImageName = (building) => {
             const name = building?.buildingName_string || building?.buildingName || '';

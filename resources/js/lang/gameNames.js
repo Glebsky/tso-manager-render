@@ -99,7 +99,38 @@ export function buildingName(rawOrObject) {
         ?? (baseId ? gameLookup('BUI', baseId) : null)
         ?? gameAnyLookup(raw)
         ?? (baseId ? gameAnyLookup(baseId) : null)
+        ?? epicChainName(raw)
         ?? humanizeGameId(raw);
+}
+
+/**
+ * Epic Workyard chain buildings (EW_<Workyard>_<Chain>, e.g. EW_Corn_SeedToWater)
+ * have no BUI entry in the game catalog; the game names them after their
+ * blueprint "EffectBuff_UpgradeEpicChain_<Chain>" ("Чертеж: Грандиозный колодец").
+ * Returns the part after the "Blueprint:" prefix, or null.
+ */
+export function epicChainName(raw) {
+    const m = /^EW_[A-Za-z]+_([A-Za-z0-9]+)$/.exec(String(raw || ''));
+    if (!m) return null;
+    const blueprint = gameLookup('RES', `EffectBuff_UpgradeEpicChain_${m[1]}`);
+    if (!blueprint) return null;
+    const idx = blueprint.indexOf(':');
+    return (idx >= 0 ? blueprint.slice(idx + 1) : blueprint).trim() || null;
+}
+
+/**
+ * True when the building id has a translation in the game catalog. New game
+ * content stays unknown until lang/<locale>/game.php is re-imported from the
+ * live client's loca/<locale>.xml (see docs/spec/auth-stability).
+ */
+export function isKnownBuilding(raw) {
+    if (!raw) return true;
+    const baseId = buildingBaseId(raw);
+    return gameLookup('BUI', raw) !== null
+        || (baseId ? gameLookup('BUI', baseId) !== null : false)
+        || gameAnyLookup(raw) !== null
+        || (baseId ? gameAnyLookup(baseId) !== null : false)
+        || epicChainName(raw) !== null;
 }
 
 const BUILDING_MAP = {
