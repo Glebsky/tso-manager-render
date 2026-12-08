@@ -7,6 +7,8 @@ namespace App\Services\Tasks\Handlers;
 use App\Exceptions\GameServerErrorException;
 use App\Exceptions\PickupsUnavailableException;
 use App\Models\Account;
+use App\Services\Game\Commands\CommandResponseDecoder;
+use App\Services\Game\Zone\HomeZoneResponseValidator;
 use App\Services\GameErrorResolver;
 use App\Services\Tasks\Contracts\TaskActionHandlerInterface;
 use App\Services\TsoAmfService;
@@ -63,10 +65,7 @@ final class CollectPickupsHandler implements TaskActionHandlerInterface
     {
         $zone = $this->zoneParser->parse($this->amfService->getZone($account));
 
-        $errorCode = (int) ($zone['errorCode'] ?? 0);
-        if ($errorCode !== 0) {
-            throw new GameServerErrorException($errorCode, GameErrorResolver::getMessage($errorCode));
-        }
+        HomeZoneResponseValidator::assertValidHeader($zone);
 
         if (! array_key_exists('pickups', $zone) || ! is_array($zone['pickups'])) {
             throw new PickupsUnavailableException;
@@ -114,7 +113,7 @@ final class CollectPickupsHandler implements TaskActionHandlerInterface
                 }
 
                 $raw = $this->amfService->collectCollectible($account, $pickup['grid']);
-                $code = $this->extractErrorCode($raw);
+                $code = (new CommandResponseDecoder($this->zoneParser))->decodedErrorCode($raw);
 
                 if ($code === 0) {
                     $collected++;
@@ -127,6 +126,10 @@ final class CollectPickupsHandler implements TaskActionHandlerInterface
                         $pickup['unique_id1'],
                         $pickup['unique_id2']
                     ));
+                } elseif ($code === null) {
+                    $skipped++;
+                    $skipReasons['unconfirmed'] = ($skipReasons['unconfirmed'] ?? 0) + 1;
+                    Log::warning("[CollectPickups] Account #{$account->id}: collectible {$pickup['resource']} at grid {$pickup['grid']} returned unconfirmed or unparseable response");
                 } elseif (in_array($code, self::SESSION_ERROR_CODES, true)) {
                     throw new GameServerErrorException($code, GameErrorResolver::getMessage($code));
                 } else {
@@ -236,21 +239,5 @@ final class CollectPickupsHandler implements TaskActionHandlerInterface
         }
 
         return $pickups;
-    }
-
-    /**
-     * Server replies with a game tick command; a non-zero errorCode means the
-     * pickup could not be executed. Unparsable responses count as success,
-     * mirroring TaskExecutionService::executeSingleAction().
-     */
-    private function extractErrorCode(string $rawAmf): int
-    {
-        try {
-            $parsed = $this->zoneParser->parse($rawAmf);
-
-            return (int) ($parsed['errorCode'] ?? 0);
-        } catch (Throwable) {
-            return 0;
-        }
     }
 }

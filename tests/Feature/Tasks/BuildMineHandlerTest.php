@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Tasks;
 
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\InvalidTaskTypeException;
 use App\Exceptions\TaskExecutionException;
 use App\Models\Account;
@@ -357,6 +358,37 @@ final class BuildMineHandlerTest extends TestCase
         $handler = new BuildMineHandler($mockZones, $policy, $mockGateway, $mockParser);
 
         $this->expectException(TaskExecutionException::class);
+        $handler->handle($this->account, ['grid' => 6431]);
+    }
+
+    public function test_it_throws_action_outcome_exception_when_post_send_response_is_unconfirmed(): void
+    {
+        /** @var ZoneSnapshotProviderInterface&MockInterface $mockZones */
+        $mockZones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $mockZones->expects('forAccount')
+            ->with($this->account)
+            ->andReturn(new ZoneSnapshot(
+                depositsByGrid: [6431 => new DepositSnapshot(grid: 6431, name: 'IronOre', amount: 1000, maxAmount: 1000)],
+                buildingsByGrid: [],
+                buildQueue: new BuildQueueSnapshot(used: 1, total: 3),
+            ));
+
+        /** @var MineCommandGatewayInterface&MockInterface $mockGateway */
+        $mockGateway = Mockery::mock(MineCommandGatewayInterface::class);
+        $mockGateway->expects('buildMine')
+            ->with($this->account, 50, 6431)
+            ->andReturn('unconfirmed_amf');
+
+        /** @var ZoneParserService&MockInterface $mockParser */
+        $mockParser = Mockery::mock(ZoneParserService::class);
+        $mockParser->expects('parse')
+            ->with('unconfirmed_amf')
+            ->andReturn(['errorCode' => 0, 'server_response_confirmed' => false]);
+
+        $policy = $this->app->make(MinePlacementPolicy::class);
+        $handler = new BuildMineHandler($mockZones, $policy, $mockGateway, $mockParser);
+
+        $this->expectException(ActionOutcomeException::class);
         $handler->handle($this->account, ['grid' => 6431]);
     }
 }

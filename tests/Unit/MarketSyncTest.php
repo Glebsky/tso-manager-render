@@ -4,13 +4,25 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Models\Account;
 use App\Models\MarketHistory;
 use App\Models\MarketOffer;
 use App\Models\MarketSyncLog;
+use App\Services\Game\Session\GameClientIdentity;
+use App\Services\Game\Session\GameSessionRecovery;
+use App\Services\Game\Zone\VersionedZoneCacheInvalidator;
+use App\Services\Market\Sync\MarketOfferFetcher;
 use App\Services\Market\Sync\MarketOfferParser;
 use App\Services\Market\Sync\MarketOfferPersister;
+use App\Services\TsoAmfService;
+use App\Services\TsoAuthService;
+use App\Services\ZoneParserService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Sleep;
+use Mockery;
+use RuntimeException;
 use Tests\TestCase;
 
 class MarketSyncTest extends TestCase
@@ -307,5 +319,47 @@ class MarketSyncTest extends TestCase
             'id' => $log->id,
             'server_id' => 'cz_kouzelnictvi',
         ]);
+    }
+
+    public function test_market_offer_fetcher_rejects_unconfirmed_response_without_returning_empty_offers(): void
+    {
+        Sleep::fake();
+
+        $account = Account::create([
+            'username' => 'market_user',
+            'password' => 'secret',
+            'region' => 'ru',
+            'nickname' => 'MarketUser',
+        ]);
+
+        $auth = Mockery::mock(TsoAuthService::class);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($account);
+        $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
+
+        $amf = Mockery::mock(TsoAmfService::class);
+        $amf->shouldReceive('getMarketOffers')->times(3)->with($account)->andReturn('raw_market');
+
+        $recovery = new GameSessionRecovery($auth, $amf, Mockery::mock(ZoneParserService::class), new VersionedZoneCacheInvalidator(Cache::store('array')), new GameClientIdentity);
+
+        $fetcher = new readonly class($auth, $amf, $recovery) extends MarketOfferFetcher
+        {
+            protected function parseMarketPayload(string $rawAmf): array
+            {
+                return [
+                    'errorCode' => 0,
+                    'server_response_confirmed' => false,
+                    'offers' => [],
+                ];
+            }
+        };
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('unconfirmed');
+
+        try {
+            $fetcher->fetch($account, static function (): void {});
+        } finally {
+            Sleep::assertSleptTimes(2);
+        }
     }
 }

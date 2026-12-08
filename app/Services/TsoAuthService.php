@@ -255,12 +255,16 @@ class TsoAuthService
             throw new RuntimeException("Untrusted or invalid load server URL (bb_url) in game response: {$params['bburl']}");
         }
 
+        $nextStatus = $account->status === AccountStatus::Syncing->value
+            ? AccountStatus::Syncing->value
+            : AccountStatus::Active->value;
+
         $account->update([
             'dso_auth_user' => $params['dsoAuthUser'],
             'dso_auth_token' => $params['dsoAuthToken'],
             'bb_url' => $params['bburl'],
             'nickname' => $params['nickName'],
-            'status' => AccountStatus::Online->value,
+            'status' => $nextStatus,
         ]);
 
         $this->markSessionVerified($account);
@@ -429,7 +433,7 @@ class TsoAuthService
      */
     public function verifySession(Account $account): bool
     {
-        if (Cache::pull("tso:session_invalidated:{$account->id}")) {
+        if (Cache::get("tso:session_invalidated:{$account->id}")) {
             Log::info("[TsoAuth] Session was explicitly invalidated for account #{$account->id}, skipping probe");
 
             return false;

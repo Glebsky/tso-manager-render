@@ -63,8 +63,8 @@ class UbisoftConnectAuthClient
             'Accept: application/json',
         ];
         $oauthTokenRes = $this->curlRequest($oauthTokenUrl, $oauthTokenBody, $cookieFile, false, $oauthTokenHeaders);
-        $oauthTokenData = json_decode($oauthTokenRes, true, 512, JSON_THROW_ON_ERROR);
-        $accessToken = is_array($oauthTokenData) ? ($oauthTokenData['accessToken'] ?? null) : null;
+        $oauthTokenData = $this->decodeJsonResponse($oauthTokenRes, 'Ubisoft oauthToken');
+        $accessToken = $oauthTokenData['accessToken'] ?? null;
         if (! is_string($accessToken) || $accessToken === '') {
             $formattedOauthError = $this->formatAuthResponse($oauthTokenRes);
             if (stripos($formattedOauthError, 'captcha') !== false) {
@@ -84,24 +84,22 @@ class UbisoftConnectAuthClient
             'Ubi-Profile-Authorization: Basic '.$credentials,
         ];
         $authTokenRes = $this->curlRequest($authTokenUrl, $authTokenBody, $cookieFile, false, $authTokenHeaders);
-        $authTokenData = json_decode($authTokenRes, true, 512, JSON_THROW_ON_ERROR);
+        $authTokenData = $this->decodeJsonResponse($authTokenRes, 'Ubisoft authentication token');
 
-        if (is_array($authTokenData) && isset($authTokenData['twoFactorAuthenticationTicket'])) {
+        if (isset($authTokenData['twoFactorAuthenticationTicket'])) {
             throw AuthChallengeException::twoFactor();
         }
 
-        $token = is_array($authTokenData) ? ($authTokenData['token'] ?? null) : null;
+        $token = $authTokenData['token'] ?? null;
         if (! is_string($token) || $token === '') {
-            if (is_array($authTokenData)) {
-                $errCode = $authTokenData['errorCode'] ?? null;
-                $httpCode = $authTokenData['httpCode'] ?? null;
-                $message = (string) ($authTokenData['message'] ?? '');
-                if ($errCode === 3 || $httpCode === 401 || stripos($message, 'Invalid credentials') !== false) {
-                    throw new RuntimeException((string) __('ui.auth.invalid_credentials'));
-                }
-                if (stripos($message, 'captcha') !== false) {
-                    throw AuthChallengeException::captcha();
-                }
+            $errCode = $authTokenData['errorCode'] ?? null;
+            $httpCode = $authTokenData['httpCode'] ?? null;
+            $message = (string) ($authTokenData['message'] ?? '');
+            if ($errCode === 3 || $httpCode === 401 || stripos($message, 'Invalid credentials') !== false) {
+                throw new RuntimeException((string) __('ui.auth.invalid_credentials'));
+            }
+            if (stripos($message, 'captcha') !== false) {
+                throw AuthChallengeException::captcha();
             }
 
             throw new RuntimeException('Ubisoft authentication failed (could not get token): '.$this->formatAuthResponse($authTokenRes));
@@ -177,7 +175,7 @@ class UbisoftConnectAuthClient
      */
     private function curlRequest(string $url, mixed $postData, string $cookieFile, bool $returnRedirect = false, ?array $headers = null): string
     {
-        if ($url === '' || $cookieFile === '') {
+        if ($url === '' || $cookieFile === '' || preg_match('#^https?://#i', $url) !== 1) {
             throw new RuntimeException('Invalid URL or cookie file.');
         }
 
@@ -230,10 +228,38 @@ class UbisoftConnectAuthClient
                 return (string) $info['redirect_url'];
             }
 
-            return $response;
+            if (stripos($response, 'captcha') !== false) {
+                throw AuthChallengeException::captcha();
+            }
+            if (stripos($response, 'twoFactor') !== false || stripos($response, '2FA') !== false) {
+                throw AuthChallengeException::twoFactor();
+            }
+
+            $httpCode = $info['http_code'];
+            throw new RuntimeException("OAuth redirect location missing (HTTP {$httpCode}).");
         }
 
         return $response;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function decodeJsonResponse(string $body, string $context): array
+    {
+        $decoded = json_decode($body, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+
+        if (stripos($body, 'captcha') !== false) {
+            throw AuthChallengeException::captcha();
+        }
+        if (stripos($body, 'twoFactor') !== false || stripos($body, '2FA') !== false) {
+            throw AuthChallengeException::twoFactor();
+        }
+
+        throw new RuntimeException("{$context}: unexpected non-JSON response.");
     }
 
     /**

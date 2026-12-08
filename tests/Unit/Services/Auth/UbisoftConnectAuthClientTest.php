@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services\Auth;
 
+use App\Exceptions\AuthChallengeException;
 use App\Models\Account;
 use App\Services\Auth\TsoPlayPageParser;
 use App\Services\Auth\UbisoftConnectAuthClient;
 use App\Services\TsoAuthService;
 use Mockery;
+use RuntimeException;
+use Tests\Support\AuthTransportLoopbackServer;
 use Tests\TestCase;
 
 final class UbisoftConnectAuthClientTest extends TestCase
@@ -48,5 +51,50 @@ final class UbisoftConnectAuthClientTest extends TestCase
         $result = $authService->loginOAuth($account, $cookieFile, $server);
 
         $this->assertSame($expectedResult, $result);
+    }
+
+    public function test_login_throws_explicit_error_when_oauth_redirect_is_missing(): void
+    {
+        $server = new AuthTransportLoopbackServer;
+
+        try {
+            $client = new UbisoftConnectAuthClient(new TsoPlayPageParser);
+            $account = new Account(['username' => 'u', 'password' => 'p', 'region' => 'ru']);
+            $cookieFile = $server->directory.'/cookies.txt';
+
+            $this->expectException(RuntimeException::class);
+            $this->expectExceptionMessage('OAuth redirect');
+
+            $client->login($account, $cookieFile, [
+                'domain' => $server->url.'/oauth-no-redirect',
+                'uplay' => '/uplay',
+                'main' => '/main',
+                'play' => '/play',
+            ]);
+        } finally {
+            $server->stop();
+        }
+    }
+
+    public function test_login_detects_captcha_html_when_oauth_redirect_is_missing(): void
+    {
+        $server = new AuthTransportLoopbackServer;
+
+        try {
+            $client = new UbisoftConnectAuthClient(new TsoPlayPageParser);
+            $account = new Account(['username' => 'u', 'password' => 'p', 'region' => 'ru']);
+            $cookieFile = $server->directory.'/cookies.txt';
+
+            $this->expectException(AuthChallengeException::class);
+
+            $client->login($account, $cookieFile, [
+                'domain' => $server->url.'/oauth-captcha',
+                'uplay' => '/uplay',
+                'main' => '/main',
+                'play' => '/play',
+            ]);
+        } finally {
+            $server->stop();
+        }
     }
 }

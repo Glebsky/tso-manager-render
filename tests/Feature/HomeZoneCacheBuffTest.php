@@ -281,6 +281,22 @@ class HomeZoneCacheBuffTest extends TestCase
         $this->assertSame([], $account->zone_data['buildings'][0]['buffs'] ?? null);
     }
 
+    public function test_initializing_or_empty_live_zone_does_not_buff_on_stale_snapshot_and_releases_buff(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+        $account = $this->account([self::building(1500)], now()->subMinutes(20));
+        $this->zoneQueue = ['zone_1001'];
+        $this->parsed['zone_1001'] = ['errorCode' => 1001];
+        $task = $this->buffSequence($account, [1500]);
+
+        $this->amfMock->shouldNotReceive('applyBuff');
+
+        Artisan::call('tso:execute-tasks');
+
+        $this->assertSame(['failed'], $this->stepStatuses($task));
+        $this->assertSame(1, $this->zoneReads);
+    }
+
     /**
      * @param  list<array<string, mixed>>  $buildings
      * @param  list<array<string, mixed>>|null  $availableBuffs

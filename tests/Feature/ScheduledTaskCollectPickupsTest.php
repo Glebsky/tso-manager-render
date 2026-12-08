@@ -186,4 +186,24 @@ class ScheduledTaskCollectPickupsTest extends TestCase
 
         $response->assertStatus(422);
     }
+
+    public function test_unconfirmed_collect_response_is_not_counted_as_collected(): void
+    {
+        $account = $this->createAccount();
+
+        $this->mockZone([
+            ['unique_id1' => 1, 'unique_id2' => 11, 'type' => 0, 'resource' => 'Wood', 'grid' => 100],
+        ]);
+
+        $this->amfMock->shouldReceive('collectCollectible')->once()->with($account, 100)->andReturn('UNCONFIRMED');
+        $this->parserMock->shouldReceive('parse')->with('UNCONFIRMED')->andReturn([
+            'errorCode' => 0,
+            'server_response_confirmed' => false,
+        ]);
+
+        $result = $this->handler()->handle($account, ['delay_ms' => 0]);
+
+        $this->assertStringContainsString('0/1', $result);
+        $this->assertStringContainsString('unconfirmed', $result);
+    }
 }

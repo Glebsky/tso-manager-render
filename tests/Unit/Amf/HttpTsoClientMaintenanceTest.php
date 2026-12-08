@@ -9,6 +9,7 @@ use App\Exceptions\SessionExpiredException;
 use App\Models\Account;
 use App\Services\Amf\Transport\HttpTsoClient;
 use App\Services\TsoAuthService;
+use Illuminate\Support\Facades\Cache;
 use Mockery;
 use ReflectionMethod;
 use RuntimeException;
@@ -280,6 +281,79 @@ class HttpTsoClientMaintenanceTest extends TestCase
                 $this->assertStringContainsString('522', $e->getMessage());
             }
             $this->assertCount(3, $server->requests());
+        } finally {
+            $server->stop();
+        }
+    }
+
+    public function test_resolve_server_url_fails_fast_with_session_expired_on_legacy_z_401_and_403(): void
+    {
+        foreach (['/ls-z-401/', '/ls-z-403/'] as $prefix) {
+            $server = new AuthTransportLoopbackServer;
+            config(['game.load_server_max_retries' => 6, 'game.load_server_retry_delay_seconds' => 0]);
+
+            try {
+                $authService = Mockery::mock(TsoAuthService::class)->makePartial();
+                $authService->shouldReceive('getCookieFile')->andReturn($server->directory.'/cookies.txt');
+
+                $account = Mockery::mock(Account::class)->makePartial();
+                $account->forceFill([
+                    'id' => 999,
+                    'dso_auth_user' => 'u1',
+                    'dso_auth_token' => 't1',
+                    'bb_url' => $server->url.$prefix,
+                ]);
+
+                $client = new HttpTsoClient($authService);
+
+                try {
+                    $client->resolveServerUrl($account, 100);
+                    $this->fail("Expected SessionExpiredException for {$prefix}");
+                } catch (SessionExpiredException $e) {
+                    $this->assertStringContainsString('expired or invalid', $e->getMessage());
+                }
+
+                // 1 /authenticate + 1 /Z failure = 2 requests total
+                $this->assertCount(2, $server->requests(), "Expected fast fail for {$prefix}");
+            } finally {
+                $server->stop();
+            }
+        }
+    }
+
+    public function test_dispatch_command_reuses_shared_dsid_across_zones_and_client_instances(): void
+    {
+        config(['cache.default' => 'array', 'game.session_ttl_seconds' => 300]);
+        Cache::flush();
+
+        $server = new AuthTransportLoopbackServer;
+
+        try {
+            $authService = Mockery::mock(TsoAuthService::class)->makePartial();
+            $authService->shouldReceive('getCookieFile')->andReturn($server->directory.'/cookies.txt');
+
+            $account = Mockery::mock(Account::class)->makePartial();
+            $account->forceFill([
+                'id' => 1001,
+                'dso_auth_user' => '395894',
+                'dso_auth_token' => 'tok-shared',
+                'bb_url' => $server->url.'/uls-dsid/v1/territories/ru/realms/2',
+            ]);
+
+            $firstWorkerClient = new HttpTsoClient($authService);
+            $firstResponse = $firstWorkerClient->sendCommand($account, (object) ['step' => 'home'], targetZoneId: 395894);
+            $this->assertStringStartsWith('ACK_NEW_SESSION DSId 11111111-2222-3333-4444-555555555555', $firstResponse);
+
+            // Second worker/HTTP process (fresh HttpTsoClient instance, empty in-memory $dsIds)
+            $secondWorkerClient = new HttpTsoClient($authService);
+
+            // Same home zone reuses shared session and assigned DSId without re-resolving ULS
+            $homeResponse = $secondWorkerClient->sendCommand($account, (object) ['step' => 'action'], targetZoneId: 395894);
+            $this->assertSame('ACK_REUSED_DSID:11111111-2222-3333-4444-555555555555', $homeResponse);
+
+            // Different zone (e.g. friend island) in a fresh worker still inherits the account's active DSId
+            $friendResponse = $secondWorkerClient->sendCommand($account, (object) ['step' => 'friend'], targetZoneId: 777777);
+            $this->assertSame('ACK_REUSED_DSID:11111111-2222-3333-4444-555555555555', $friendResponse);
         } finally {
             $server->stop();
         }

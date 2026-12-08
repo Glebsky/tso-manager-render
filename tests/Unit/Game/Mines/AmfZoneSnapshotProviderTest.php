@@ -145,6 +145,32 @@ final class AmfZoneSnapshotProviderTest extends TestCase
         $provider->forAccount($account, forceRefresh: true);
     }
 
+    public function test_for_account_never_uses_stale_snapshot_when_live_zone_returns_1001(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+
+        $account = Mockery::mock(Account::class)->makePartial();
+        $account->exists = false;
+        $account->id = 100;
+        $account->last_sync_at = now()->subMinutes(10); // Older than 60s mine TTL, within 3600s stale window
+        $account->zone_data = [
+            'buildings' => [['buildingGrid' => 6431, 'buildingName_string' => 'IronMine']],
+        ];
+
+        /** @var TsoAmfService&MockInterface $mockAmf */
+        $mockAmf = Mockery::mock(TsoAmfService::class);
+        $mockAmf->expects('getZone')->once()->with($account)->andReturn('initializing');
+
+        /** @var ZoneParserService&MockInterface $mockZones */
+        $mockZones = Mockery::mock(ZoneParserService::class);
+        $mockZones->expects('parse')->once()->with('initializing')->andReturn(['errorCode' => 1001]);
+
+        $this->expectException(GameServerErrorException::class);
+        $this->expectExceptionCode(1001);
+
+        $this->provider($mockAmf, $mockZones)->forAccount($account);
+    }
+
     private function provider(TsoAmfService $amf, ZoneParserService $parser): AmfZoneSnapshotProvider
     {
         $zones = new VersionedZoneCacheInvalidator(Cache::store('array'));

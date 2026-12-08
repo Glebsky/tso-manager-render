@@ -33,6 +33,7 @@ Laravel 10/11 в пакетах ниже описывают историю ми�
 | [php-85-upgrade](php-85-upgrade/README.md) — переход на PHP 8.5 | SDD | Implemented |
 | [session-reuse](session-reuse/README.md) — переиспользование игровой сессии | SpecKit | Частично: чек-листы отмечены не полностью |
 | [zone-init-recovery](zone-init-recovery/README.md) — восстановление инициализации зоны (`1001`) и единая маршрутизация домашней зоны | SDD + `implementation-report.md` | Implemented |
+| [session-readiness-planner-load](session-readiness-planner-load/README.md) — готовность игровой сессии (единая проверка ответа зоны) и одна загрузка планировщика | Однофайловый | Implemented |
 | [auth-stability](auth-stability/README.md) — стабильная авторизация (CipSoft/Ubisoft, ULS) и полнота синхронизации | Однофайловый | Draft |
 | [multi-level-cache](multi-level-cache/plan.md) — многоуровневый кэш | Однофайловый | Implemented |
 | [log-retention-cleanup](log-retention-cleanup/README.md) — очистка системных логов | SDD (без `verification.md`) | Implemented |

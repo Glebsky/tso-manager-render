@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Tasks\Handlers;
 
 use App\Enums\TaskType;
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\GameServerErrorException;
 use App\Exceptions\InvalidTaskTypeException;
 use App\Exceptions\TaskExecutionException;
 use App\Models\Account;
+use App\Services\Game\Commands\CommandResponseDecoder;
 use App\Services\Game\Mines\Contracts\MineCommandGatewayInterface;
 use App\Services\Game\Mines\Contracts\ZoneSnapshotProviderInterface;
 use App\Services\Game\Mines\MineTargetListService;
@@ -17,7 +19,6 @@ use App\Services\GameErrorResolver;
 use App\Services\Tasks\Contracts\TaskActionHandlerInterface;
 use App\Services\ZoneParserService;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 final readonly class UpgradeMineHandler implements TaskActionHandlerInterface
 {
@@ -76,7 +77,7 @@ final readonly class UpgradeMineHandler implements TaskActionHandlerInterface
         }
 
         $rawAmf = $this->gateway->upgradeMine($account, $grid);
-        $responseCode = $this->extractErrorCode($rawAmf);
+        $responseCode = (new CommandResponseDecoder($this->zoneParser))->decodedErrorCode($rawAmf);
 
         if ($responseCode === 0) {
             MineTargetListService::clearCache($account->id);
@@ -86,6 +87,13 @@ final readonly class UpgradeMineHandler implements TaskActionHandlerInterface
                 'level' => $decision->targetLevel,
                 'grid' => $grid,
             ]);
+        }
+
+        if ($responseCode === null) {
+            Log::warning("[UpgradeMine] Account #{$account->id}: grid {$grid} returned unconfirmed or unparseable response after the command was sent. Outcome unknown.");
+            MineTargetListService::clearCache($account->id);
+
+            throw new ActionOutcomeException(__('tasks.upgrade_mine.unknown_outcome', ['grid' => $grid]));
         }
 
         if (in_array($responseCode, self::SESSION_ERROR_CODES, true)) {
@@ -103,18 +111,5 @@ final readonly class UpgradeMineHandler implements TaskActionHandlerInterface
         Log::warning("[UpgradeMine] Account #{$account->id}: grid {$grid} failed with game error {$responseCode}");
 
         throw new TaskExecutionException('upgrade_mine.game_error', ['message' => GameErrorResolver::getMessage($responseCode)]);
-    }
-
-    private function extractErrorCode(string $rawAmf): int
-    {
-        try {
-            $parsed = $this->zoneParser->parse($rawAmf);
-
-            return (int) ($parsed['errorCode'] ?? 0);
-        } catch (Throwable) {
-            Log::warning('[UpgradeMine] unparseable response');
-
-            return 0;
-        }
     }
 }

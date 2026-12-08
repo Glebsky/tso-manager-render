@@ -10,8 +10,7 @@ use App\Exceptions\FriendBuildingNotFoundException;
 use App\Exceptions\FriendNotFoundException;
 use App\Exceptions\FriendZoneLoadException;
 use App\Exceptions\GameServerErrorException;
-use App\Exceptions\SessionBusyException;
-use App\Exceptions\SessionExpiredException;
+use App\Exceptions\HomeZoneNotReadyException;
 use App\Models\Account;
 use App\Services\Game\Zone\HomeZoneRepository;
 use App\Services\Game\Zone\VersionedZoneCacheInvalidator;
@@ -23,7 +22,6 @@ use App\Services\Tasks\Execution\BuildingBuffEligibilityValidator;
 use App\Services\TsoAmfService;
 use App\Services\ZoneParserService;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
-use Illuminate\Support\Facades\Log;
 
 final readonly class ApplyBuffHandler implements TaskActionHandlerInterface
 {
@@ -171,9 +169,9 @@ final readonly class ApplyBuffHandler implements TaskActionHandlerInterface
 
     /**
      * Home zone for the eligibility check: the persisted zone while it is fresh
-     * (consecutive buffs no longer re-read ~1 MB each), otherwise one live read.
-     * Session errors propagate to the action's guard; other failures fall back
-     * to the stored zone as before. Residual synthetic buffs are stripped.
+     * (consecutive buffs no longer re-read ~1 MB each), otherwise a confirmed live read.
+     * Mutating actions never fall back to a stale or unready snapshot; reserved
+     * buffs are released before propagating any failure.
      *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
@@ -183,20 +181,10 @@ final readonly class ApplyBuffHandler implements TaskActionHandlerInterface
     private function resolveHomeZoneData(Account $account, array $payload, BuffAcquisitionResult $acquiredBuff): array
     {
         try {
-            $zoneData = $this->homeZones->get($account);
-        } catch (SessionBusyException|SessionExpiredException $e) {
+            $zoneData = $this->homeZones->get($account, allowStaleFallback: false);
+        } catch (\Throwable $e) {
             $this->buffAvailabilityManager->release($account, $payload, $acquiredBuff);
             throw $e;
-        } catch (GameServerErrorException $e) {
-            if (in_array((int) $e->getCode(), self::SESSION_ERROR_CODES, true)) {
-                $this->buffAvailabilityManager->release($account, $payload, $acquiredBuff);
-                throw $e;
-            }
-            Log::warning("[ApplyBuffHandler] Failed to refresh live home zone for account #{$account->id}: {$e->getMessage()}");
-            $zoneData = is_array($account->zone_data) ? $account->zone_data : [];
-        } catch (\Throwable $e) {
-            Log::warning("[ApplyBuffHandler] Failed to refresh live home zone for account #{$account->id}: {$e->getMessage()}");
-            $zoneData = is_array($account->zone_data) ? $account->zone_data : [];
         }
 
         [$sanitizedZone, $hadFakeBuffs] = $this->stripFakeBuffs($zoneData);
@@ -231,15 +219,15 @@ final readonly class ApplyBuffHandler implements TaskActionHandlerInterface
 
         try {
             [$liveZone] = $this->stripFakeBuffs($this->homeZones->refresh($account));
-        } catch (SessionBusyException|SessionExpiredException $e) {
+        } catch (HomeZoneNotReadyException $e) {
             $this->buffAvailabilityManager->release($account, $payload, $acquiredBuff);
             throw $e;
         } catch (GameServerErrorException $e) {
             $this->buffAvailabilityManager->release($account, $payload, $acquiredBuff);
             throw in_array((int) $e->getCode(), self::SESSION_ERROR_CODES, true) ? $e : $rejection;
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             $this->buffAvailabilityManager->release($account, $payload, $acquiredBuff);
-            throw $rejection;
+            throw $e;
         }
 
         try {

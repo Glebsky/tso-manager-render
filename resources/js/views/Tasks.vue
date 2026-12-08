@@ -1061,6 +1061,7 @@ import { getGameImageUrl, handleGameImageError } from '../services/gameImageServ
 import { deduplicateSequenceActions } from '../services/taskDeduplication';
 import { getTaskResultPresentation, getStepResultPresentation } from '../services/taskResultPresentation';
 import { getTaskActionsList, isInvalidTaskSequence } from '../services/taskActionList';
+import { createPlannerSyncCoordinator } from '../services/plannerSyncCoordinator';
 
 import Spinner from '../components/Spinner.vue';
 import SchedulePicker from '../components/tasks/SchedulePicker.vue';
@@ -1801,13 +1802,12 @@ import TaskList from '../components/tasks/TaskList.vue';
             98: 'TitanicGeologist'
         };
 
-        const loadPlanner = async () => {
-            if (tasks.value.length === 0 && accounts.value.length === 0) loadingPlanner.value = true;
-            try {
-                const res = await axios.get('/api/tasks');
-                tasks.value = res.data.data || res.data.tasks || [];
-                accounts.value = res.data.accounts || [];
-                taskGroups.value = res.data.groups || [];
+        const plannerSync = createPlannerSyncCoordinator({
+            fetchPlanner: () => axios.get('/api/tasks'),
+            onUpdated: ({ tasks: syncedTasks, accounts: syncedAccounts, groups: syncedGroups }) => {
+                tasks.value = syncedTasks;
+                accounts.value = syncedAccounts;
+                taskGroups.value = syncedGroups;
 
                 const distinctAccountIds = [...new Set(tasks.value.map(t => Number(t.account_id)).filter(Boolean))];
                 distinctAccountIds.forEach(id => {
@@ -1820,31 +1820,52 @@ import TaskList from '../components/tasks/TaskList.vue';
                         pollTaskExecution(t.id);
                     }
                 });
-            } catch (e) {
+            },
+            onError: () => {
                 showToast(t('tasks.toast.load_failed'), 'error');
+            },
+        });
+
+        const loadPlanner = async () => {
+            if (tasks.value.length === 0 && accounts.value.length === 0) loadingPlanner.value = true;
+            try {
+                await plannerSync.reloadNow();
             } finally {
                 loadingPlanner.value = false;
             }
         };
 
+        const schedulePlannerReload = () => plannerSync.scheduleReload();
+
         const accountZonesCache = ref({});
+        const inFlightZoneRequests = new Map();
 
         const fetchAccountZone = async (accountId) => {
-            if (!accountId) return { buildings: [], specialists: [], buffs: [] };
+            if (!accountId || plannerSync.isDisposed()) return { buildings: [], specialists: [], buffs: [] };
             const numId = Number(accountId);
             if (accountZonesCache.value[numId]) {
                 return accountZonesCache.value[numId];
             }
-            try {
-                const res = await axios.get(`/api/accounts/${numId}/zone`);
-                const zd = res.data.zone_data;
-                const parsed = typeof zd === 'string' ? JSON.parse(zd) : (zd || { buildings: [], specialists: [], buffs: [] });
-                accountZonesCache.value[numId] = parsed;
-                return parsed;
-            } catch (e) {
-                console.error('Failed to fetch account zone data:', e);
-                return { buildings: [], specialists: [], buffs: [] };
+            if (inFlightZoneRequests.has(numId)) {
+                return inFlightZoneRequests.get(numId);
             }
+            const request = (async () => {
+                try {
+                    const res = await axios.get(`/api/accounts/${numId}/zone`);
+                    if (plannerSync.isDisposed()) return { buildings: [], specialists: [], buffs: [] };
+                    const zd = res.data.zone_data;
+                    const parsed = typeof zd === 'string' ? JSON.parse(zd) : (zd || { buildings: [], specialists: [], buffs: [] });
+                    accountZonesCache.value[numId] = parsed;
+                    return parsed;
+                } catch (e) {
+                    console.error('Failed to fetch account zone data:', e);
+                    return { buildings: [], specialists: [], buffs: [] };
+                } finally {
+                    inFlightZoneRequests.delete(numId);
+                }
+            })();
+            inFlightZoneRequests.set(numId, request);
+            return request;
         };
 
         const onAccountChange = async () => {
@@ -3478,28 +3499,34 @@ import TaskList from '../components/tasks/TaskList.vue';
         };
 
         const pollTaskExecution = (taskId) => {
-            if (!taskId || taskId === 'undefined') return;
+            if (!taskId || taskId === 'undefined' || plannerSync.isDisposed()) return;
             stopPollingTask(taskId);
 
             let attempts = 0;
             const maxAttempts = 150; // polling up to 5 minutes max
 
             const doPoll = async () => {
+                if (plannerSync.isDisposed()) return;
                 attempts++;
                 try {
                     // Lightweight endpoint: only this task's state, not the full planner payload
                     const res = await axios.get(`/api/tasks/${taskId}/status`);
+                    if (plannerSync.isDisposed()) return;
                     const updatedTask = res.data?.task;
 
                     // Refresh the affected row in place without reloading the whole list
                     const idx = tasks.value.findIndex(t => t.id === taskId);
                     if (idx !== -1 && updatedTask) {
                         const oldAccount = tasks.value[idx].account;
-                        tasks.value[idx] = {
+                        const mergedRow = {
                             ...tasks.value[idx],
                             ...updatedTask,
                             account: updatedTask.account || oldAccount
                         };
+                        tasks.value[idx] = mergedRow;
+                        plannerSync.markTaskUpdated(mergedRow);
+                    } else if (updatedTask) {
+                        plannerSync.markTaskUpdated(updatedTask);
                     }
 
                     const isFinished = !updatedTask || (updatedTask.status !== 'queued' && updatedTask.status !== 'running');
@@ -3511,20 +3538,28 @@ import TaskList from '../components/tasks/TaskList.vue';
                             showTaskExecutionResult(updatedTask);
                         }
 
-                        // One full refresh at the end to sync the planner state
-                        loadPlanner();
+                        // Coalesce simultaneous completions into one planner refresh
+                        schedulePlannerReload();
                         return;
                     }
                 } catch (e) {
+                    if (plannerSync.isDisposed()) return;
                     // Task was deleted while polling: stop and resync
-                    if (e.response?.status === 404 || attempts >= maxAttempts) {
+                    if (e.response?.status === 404) {
                         stopPollingTask(taskId);
-                        loadPlanner();
+                        plannerSync.markTaskDeleted(taskId);
+                        tasks.value = tasks.value.filter(t => t.id !== taskId);
+                        schedulePlannerReload();
+                        return;
+                    }
+                    if (attempts >= maxAttempts) {
+                        stopPollingTask(taskId);
+                        schedulePlannerReload();
                         return;
                     }
                 }
 
-                if (executingTasks.value[taskId]) {
+                if (!plannerSync.isDisposed() && executingTasks.value[taskId]) {
                     activePollTimers[taskId] = setTimeout(doPoll, 15000);
                 }
             };
@@ -3548,11 +3583,15 @@ import TaskList from '../components/tasks/TaskList.vue';
                 const idx = tasks.value.findIndex(t => t.id === taskId);
                 if (idx !== -1 && updatedTask) {
                     const oldAccount = tasks.value[idx].account;
-                    tasks.value[idx] = {
+                    const mergedRow = {
                         ...tasks.value[idx],
                         ...updatedTask,
                         account: updatedTask.account || oldAccount,
                     };
+                    tasks.value[idx] = mergedRow;
+                    plannerSync.markTaskUpdated(mergedRow);
+                } else if (updatedTask) {
+                    plannerSync.markTaskUpdated(updatedTask);
                 }
 
                 showToast(t('tasks.toast.stopped_success'));
@@ -3633,11 +3672,15 @@ import TaskList from '../components/tasks/TaskList.vue';
                 // Update tasks list in state
                 if (idx !== -1 && res.data.task) {
                     const oldAccount = tasks.value[idx].account;
-                    tasks.value[idx] = {
+                    const mergedRow = {
                         ...tasks.value[idx],
                         ...res.data.task,
                         account: res.data.task.account || oldAccount
                     };
+                    tasks.value[idx] = mergedRow;
+                    plannerSync.markTaskUpdated(mergedRow);
+                } else if (res.data.task) {
+                    plannerSync.markTaskUpdated(res.data.task);
                 }
 
                 if (currentTask && currentTask.status !== 'queued' && currentTask.status !== 'running') {
@@ -3648,7 +3691,7 @@ import TaskList from '../components/tasks/TaskList.vue';
                         showToast(t('tasks.toast.run_error') + ': ' + err, 'error');
                     }
                     executingTasks.value[taskId] = false;
-                    loadPlanner();
+                    schedulePlannerReload();
                     return;
                 }
 
@@ -4064,6 +4107,8 @@ import TaskList from '../components/tasks/TaskList.vue';
         });
 
         onUnmounted(() => {
+            plannerSync.dispose();
+            inFlightZoneRequests.clear();
             document.removeEventListener('click', closeAllDropdowns);
             if (countdownTimer) clearInterval(countdownTimer);
             Object.keys(activePollTimers).forEach(id => {

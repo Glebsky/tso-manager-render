@@ -7,13 +7,12 @@ namespace App\Services\Game\Session;
 use App\Exceptions\GameServerErrorException;
 use App\Exceptions\SessionBusyException;
 use App\Models\Account;
+use App\Services\Game\Zone\HomeZoneResponseValidator;
 use App\Services\Game\Zone\ZoneCacheInvalidator;
-use App\Services\GameErrorResolver;
 use App\Services\TsoAmfService;
 use App\Services\TsoAuthService;
 use App\Services\ZoneParserService;
 use Illuminate\Support\Sleep;
-use RuntimeException;
 
 /** Shared recovery primitives; callers own the one-forced-login budget. */
 final readonly class GameSessionRecovery
@@ -84,25 +83,22 @@ final readonly class GameSessionRecovery
     {
         for ($attempt = 1; $attempt <= max(1, $maxAttempts); $attempt++) {
             $zone = $this->parser->parse($this->amf->getZone($account));
-            $rawCode = $zone['errorCode'] ?? null;
-            if (! is_int($rawCode) && ! (is_string($rawCode) && ctype_digit($rawCode))) {
-                throw new RuntimeException('Cannot confirm home zone login: invalid response');
-            }
-            $code = (int) $rawCode;
-            if (in_array($code, [1001, 1012], true) && $attempt < $maxAttempts) {
-                $delay = $code === 1001 ? 3 : 2;
-                Sleep::for($delay)->seconds();
 
-                continue;
-            }
-            if ($code !== 0) {
-                throw new GameServerErrorException($code, GameErrorResolver::getMessage($code));
-            }
-            if (! is_array($zone['buildings'] ?? null) || $zone['buildings'] === []) {
-                throw new RuntimeException('Cannot confirm home zone login: empty zone');
-            }
+            try {
+                HomeZoneResponseValidator::assertReady($zone);
 
-            return;
+                return;
+            } catch (GameServerErrorException $e) {
+                $code = (int) $e->getCode();
+                if (in_array($code, [1001, 1012], true) && $attempt < $maxAttempts) {
+                    $delay = $code === 1001 ? 3 : 2;
+                    Sleep::for($delay)->seconds();
+
+                    continue;
+                }
+
+                throw $e;
+            }
         }
     }
 }

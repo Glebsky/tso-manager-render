@@ -32,6 +32,33 @@ if (preg_match('~^/redirect/(\d+)/~', $path, $matches)) {
         http_response_code(202);
         echo 'queuePos=1&queueSize=2';
     }
+} elseif (str_starts_with($path, '/ls-z-401/')) {
+    if (str_ends_with($path, '/authenticate')) {
+        echo 'tok|nick|hash';
+    } else {
+        http_response_code(401);
+        echo 'Unauthorized';
+    }
+} elseif (str_starts_with($path, '/ls-z-403/')) {
+    if (str_ends_with($path, '/authenticate')) {
+        echo 'tok|nick|hash';
+    } else {
+        http_response_code(403);
+        echo 'Forbidden';
+    }
+} elseif (str_starts_with($path, '/uls-dsid/')) {
+    header('Content-Type: application/json');
+    echo json_encode(['url' => 'http://'.$_SERVER['HTTP_HOST'].'/amf-dsid/', 'state' => 'assigned']);
+} elseif (str_starts_with($path, '/amf-dsid/')) {
+    $raw = (string) file_get_contents('php://input');
+    $assignedDsId = '11111111-2222-3333-4444-555555555555';
+    echo str_contains($raw, $assignedDsId)
+        ? 'ACK_REUSED_DSID:'.$assignedDsId
+        : 'ACK_NEW_SESSION DSId '.$assignedDsId;
+} elseif (str_starts_with($path, '/oauth-captcha/')) {
+    echo '<html><body>Please solve CAPTCHA challenge</body></html>';
+} elseif (str_starts_with($path, '/oauth-no-redirect/')) {
+    echo '<html><body>502 Bad Gateway</body></html>';
 } elseif (str_starts_with($path, '/uls/')) {
     header('Content-Type: application/json');
     echo json_encode(['url' => 'https://r02-gs003.thesettlersonline.ru/GameServer/amf', 'state' => 'assigned']);

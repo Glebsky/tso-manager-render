@@ -121,6 +121,7 @@ final class GameSessionRecoveryTest extends TestCase
             'other server rejection' => [['errorCode' => 550], 1, GameServerErrorException::class],
             'missing code' => [['buildings' => [['id' => 1]]], 1, RuntimeException::class],
             'malformed code' => [['errorCode' => 'broken', 'buildings' => [['id' => 1]]], 1, RuntimeException::class],
+            'unconfirmed response' => [['errorCode' => 0, 'server_response_confirmed' => false, 'buildings' => [['id' => 1]]], 1, RuntimeException::class],
             'empty zone' => [['errorCode' => 0, 'buildings' => []], 1, RuntimeException::class],
         ];
     }
@@ -639,5 +640,24 @@ final class GameSessionRecoveryTest extends TestCase
             $this->assertSame(1, $calls, 'Must NOT replay action when enterHomeZone fails');
             $this->assertFalse(GameSessionGuard::isActiveFor((int) $this->account->id));
         }
+    }
+
+    public function test_sync_rejects_unconfirmed_zone_response_without_marking_online(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+        [$recovery, $auth, $amf, $parser] = $this->dependencies();
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account);
+        $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
+        $amf->shouldReceive('getZone')->times(6)->andReturn('unconfirmed');
+        $parser->shouldReceive('parse')->times(6)->with('unconfirmed')->andReturn([
+            'errorCode' => 0,
+            'server_response_confirmed' => false,
+            'buildings' => [['id' => 1]],
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('invalid response');
+
+        (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
     }
 }

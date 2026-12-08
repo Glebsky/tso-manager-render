@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Services\Game\Zone;
 
 use App\Exceptions\GameServerErrorException;
+use App\Exceptions\HomeZoneNotReadyException;
 use App\Models\Account;
 use App\Services\Game\Session\GameSessionGuard;
-use App\Services\GameErrorResolver;
 use App\Services\TsoAmfService;
 use App\Services\ZoneParserService;
 use Carbon\CarbonInterface;
@@ -62,13 +62,15 @@ final readonly class HomeZoneRepository
 
         try {
             return $this->refresh($account);
-        } catch (GameServerErrorException $e) {
-            if ($allowStaleFallback && ! GameSessionGuard::isActiveFor((int) $account->id) && (int) $e->getCode() === 1001) {
+        } catch (GameServerErrorException|HomeZoneNotReadyException $e) {
+            $isInitializing = $e instanceof HomeZoneNotReadyException || (int) $e->getCode() === 1001;
+            if ($allowStaleFallback && $isInitializing && ! GameSessionGuard::isActiveFor((int) $account->id)) {
                 $stale = $this->stale($account, $maxStaleAgeSeconds);
                 if ($stale !== null) {
                     Log::warning(sprintf(
-                        '[HomeZoneRepository] Account #%d: live zone read returned 1001 (initializing). Using stale zone fallback (age: %ds).',
+                        '[HomeZoneRepository] Account #%d: live zone read not ready (%s). Using stale zone fallback (age: %ds).',
                         $account->id,
+                        $e->getMessage(),
                         (int) ($this->ageSeconds($account) ?? 0)
                     ));
 
@@ -172,16 +174,7 @@ final readonly class HomeZoneRepository
     private function readLiveZone(Account $account): array
     {
         $zone = $this->parser->parse($this->amf->getZone($account));
-        $rawCode = $zone['errorCode'] ?? null;
-        if ((! is_int($rawCode) && ! (is_string($rawCode) && ctype_digit($rawCode)))
-            || (array_key_exists('server_response_confirmed', $zone) && $zone['server_response_confirmed'] !== true)) {
-            throw new \RuntimeException('Cannot confirm home zone login: invalid response');
-        }
-
-        $errorCode = (int) $rawCode;
-        if ($errorCode !== 0) {
-            throw new GameServerErrorException($errorCode, GameErrorResolver::getMessage($errorCode));
-        }
+        HomeZoneResponseValidator::assertValidHeader($zone);
 
         return $zone;
     }
@@ -192,9 +185,7 @@ final readonly class HomeZoneRepository
      */
     public function persist(Account $account, array $zone): array
     {
-        if (! is_array($zone['buildings'] ?? null) || $zone['buildings'] === []) {
-            throw new \RuntimeException('Cannot confirm home zone login: empty zone');
-        }
+        $zone = HomeZoneResponseValidator::assertNonEmptyBuildings($zone);
 
         $existingFriends = is_array($account->zone_data) && is_array($account->zone_data['friends'] ?? null)
             ? $account->zone_data['friends']

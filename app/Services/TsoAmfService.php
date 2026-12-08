@@ -187,7 +187,8 @@ class TsoAmfService
      */
     private function sendServerCall(Account $account, int $commandType, mixed $actionData, string $destination = 'SMC', string $operation = 'ExecuteServerCall', ?string $source = 'com.bluebyte.game.servlet.EventHandler', ?int $targetZoneId = null): string
     {
-        $call = $this->buildServerCall($account, $commandType, $actionData, $targetZoneId);
+        $zoneId = $targetZoneId ?? (int) $account->dso_auth_user;
+        $call = $this->buildServerCall($account, $commandType, $actionData, $zoneId);
 
         return $this->client->sendCommand($account, $call, $destination, $operation, $source, (int) $call->zoneID);
     }

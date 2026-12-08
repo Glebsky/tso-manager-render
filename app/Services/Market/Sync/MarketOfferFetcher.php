@@ -9,6 +9,7 @@ use App\Exceptions\GameServerErrorException;
 use App\Exceptions\GameServerMaintenanceException;
 use App\Exceptions\SessionBusyException;
 use App\Exceptions\SessionExpiredException;
+use App\Exceptions\UnconfirmedServerResponseException;
 use App\Models\Account;
 use App\Services\Game\Session\GameSessionRecovery;
 use App\Services\TsoAmfService;
@@ -50,7 +51,20 @@ readonly class MarketOfferFetcher
                 $rawAmf = $this->amfService->getMarketOffers($account);
                 $parsed = $this->parseMarketPayload($rawAmf);
 
-                $errorCode = (int) ($parsed['errorCode'] ?? 0);
+                // session-readiness: an unconfirmed or malformed response is not an empty market.
+                if (array_key_exists('server_response_confirmed', $parsed) && $parsed['server_response_confirmed'] !== true) {
+                    throw UnconfirmedServerResponseException::unconfirmed('Market');
+                }
+
+                $rawCode = $parsed['errorCode'] ?? null;
+                if ($rawCode === null && ! array_key_exists('offers', $parsed)) {
+                    throw UnconfirmedServerResponseException::unconfirmed('Market');
+                }
+                if ($rawCode !== null && ! is_int($rawCode) && ! (is_string($rawCode) && ctype_digit($rawCode))) {
+                    throw UnconfirmedServerResponseException::malformedErrorCode('Market');
+                }
+
+                $errorCode = (int) ($rawCode ?? 0);
 
                 if ($errorCode === 1012) {
                     // Superseded game session, same policy as GameSessionGuard:
@@ -154,6 +168,7 @@ readonly class MarketOfferFetcher
         if ($e instanceof AuthChallengeException
             || $e instanceof SessionBusyException
             || $e instanceof GameServerMaintenanceException
+            || $e instanceof UnconfirmedServerResponseException
         ) {
             return false;
         }

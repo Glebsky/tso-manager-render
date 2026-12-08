@@ -77,7 +77,7 @@ final class AuthStabilityTest extends TestCase
         $auth->login($account);
 
         $account->refresh();
-        $this->assertSame(AccountStatus::Online->value, $account->status);
+        $this->assertSame(AccountStatus::Active->value, $account->status); // session-readiness: online only after a confirmed zone persist
         $this->assertSame(self::ULS_URL, $account->bb_url);
         $this->assertFalse(Cache::has("account_login_cooldown:{$account->id}"));
     }

@@ -413,4 +413,49 @@ final class HomeZoneRepositoryTest extends TestCase
         $this->assertSame('OtherStored', $zone['buildings'][0]['buildingName_string'] ?? null);
         $this->assertFalse(GameSessionGuard::isActiveFor((int) $account->id));
     }
+
+    public function test_network_timeout_preserves_persisted_snapshot_and_does_not_reset_session(): void
+    {
+        $account = $this->account(1200);
+        $account->update(['status' => 'active']);
+        $previous = $this->persistedIslandState($account);
+
+        $auth = Mockery::mock(TsoAuthService::class);
+        $auth->shouldNotReceive('resetSession');
+        $auth->shouldNotReceive('ensureAuthenticated');
+        $this->amf->shouldNotReceive('invalidateSession');
+        $this->amf->shouldReceive('getZone')->once()->with($account)->andThrow(new \RuntimeException('AMF cURL Error: Operation timed out'));
+
+        $guard = new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $this->parser, $this->zones, new GameClientIdentity));
+        $repo = new HomeZoneRepository($this->amf, $this->parser, $guard, $this->zones);
+
+        try {
+            $repo->get($account, forceRefresh: true, allowStaleFallback: false);
+            $this->fail('Expected RuntimeException on network timeout');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('timed out', $e->getMessage());
+        }
+
+        $this->assertSame($previous, $this->persistedIslandState($account));
+    }
+
+    public function test_get_falls_back_to_stale_zone_for_viewing_when_live_zone_is_empty(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+        $account = $this->account(1200);
+        $account->update(['status' => 'active']);
+        $previous = $this->persistedIslandState($account);
+
+        $this->amf->shouldReceive('getZone')->once()->with($account)->andReturn('empty-zone');
+        $this->parser->shouldReceive('parse')->once()->with('empty-zone')->andReturn([
+            'errorCode' => 0,
+            'server_response_confirmed' => true,
+            'buildings' => [],
+        ]);
+
+        $zone = $this->repository()->get($account, allowStaleFallback: true);
+
+        $this->assertSame('Stored', $zone['buildings'][0]['buildingName_string']);
+        $this->assertSame($previous, $this->persistedIslandState($account));
+    }
 }

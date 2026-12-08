@@ -6,10 +6,13 @@ namespace App\Services\Account\Sync;
 
 use App\Exceptions\AccountSyncException;
 use App\Exceptions\AuthChallengeException;
+use App\Exceptions\GameServerErrorException;
 use App\Exceptions\GameServerMaintenanceException;
+use App\Exceptions\HomeZoneNotReadyException;
 use App\Exceptions\SessionBusyException;
 use App\Models\Account;
 use App\Services\Game\Session\GameSessionRecovery;
+use App\Services\Game\Zone\HomeZoneResponseValidator;
 use App\Services\TsoAmfService;
 use App\Services\TsoAuthService;
 use App\Services\ZoneParserService;
@@ -52,18 +55,23 @@ readonly class AccountSyncFetcher
         $lastException = null;
 
         for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
+            $errorCode = 0;
+            $buildingCount = 0;
+
             try {
                 Log::info("[AccountSync] Loading zone for account #{$account->id} (attempt {$attempt}/{$maxRetries})");
                 $attemptIdentity = $this->sessionRecovery->currentIdentity($account);
                 $rawAmf = $this->amfService->getZone($account);
                 $zoneData = $this->zoneParser->parse($rawAmf);
 
-                $rawCode = $zoneData['errorCode'] ?? null;
-                if (! is_int($rawCode) && ! (is_string($rawCode) && ctype_digit($rawCode))) {
-                    throw new \RuntimeException('Cannot confirm home zone login: invalid response');
+                try {
+                    HomeZoneResponseValidator::assertReady($zoneData);
+                    $buildingCount = count($zoneData['buildings'] ?? []);
+                    $zoneData = $this->fetchFriendsListIfPossible($account, $zoneData);
+                    break;
+                } catch (GameServerErrorException $zoneError) {
+                    $errorCode = (int) $zoneError->getCode();
                 }
-                $errorCode = (int) $rawCode;
-                $buildingCount = count($zoneData['buildings'] ?? []);
 
                 if ($errorCode === 1012) {
                     // Same policy as GameSessionGuard: take the superseded game
@@ -107,11 +115,6 @@ readonly class AccountSyncFetcher
                     }
 
                     throw new AccountSyncException(__('ui.game_error.1005'), 401);
-                }
-
-                if ($errorCode === 0 && $buildingCount > 0) {
-                    $zoneData = $this->fetchFriendsListIfPossible($account, $zoneData);
-                    break;
                 }
             } catch (Exception $e) {
                 Log::warning("[AccountSync] Attempt {$attempt}/{$maxRetries} failed for account #{$account->id}: ".$e->getMessage());
@@ -222,6 +225,7 @@ readonly class AccountSyncFetcher
             || $e instanceof AuthChallengeException
             || $e instanceof SessionBusyException
             || $e instanceof GameServerMaintenanceException
+            || $e instanceof HomeZoneNotReadyException
         ) {
             return false;
         }
@@ -252,6 +256,12 @@ readonly class AccountSyncFetcher
             Log::info("[AccountSync] Loading friend list for account #{$account->id}");
             $rawFriendsAmf = $this->amfService->getFriendList($account);
             $friendsData = $this->zoneParser->parse($rawFriendsAmf);
+
+            if (array_key_exists('server_response_confirmed', $friendsData) && $friendsData['server_response_confirmed'] !== true) {
+                Log::warning("[AccountSync] Unconfirmed friend list response for account #{$account->id}");
+
+                return $zoneData;
+            }
 
             $errorCode = (int) ($friendsData['errorCode'] ?? 0);
             if ($errorCode !== 0) {

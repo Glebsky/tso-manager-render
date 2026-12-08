@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\BuildingNotClickableException;
 use App\Exceptions\GameServerErrorException;
 use App\Models\Account;
@@ -281,6 +282,48 @@ class ScheduledTaskCollectBuildingTest extends TestCase
         $this->handler()->handle($account, [
             'grid' => 7215,
             'mode' => 'auto',
+        ]);
+    }
+
+    public function test_empty_zone_raises_runtime_error_instead_of_reporting_building_missing(): void
+    {
+        $account = $this->createAccount();
+
+        $this->mockZone([], 0);
+        $this->amfMock->shouldNotReceive('collectCollectible');
+        $this->amfMock->shouldNotReceive('sendBuildingSelectedQuestTrigger');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('empty zone');
+
+        $this->handler()->handle($account, [
+            'grid' => 7215,
+            'mode' => 'auto',
+        ]);
+    }
+
+    public function test_unparseable_collect_response_throws_action_outcome_exception_instead_of_success(): void
+    {
+        $account = $this->createAccount();
+
+        $this->mockZone([
+            ['buildingGrid' => 7215, 'buildingName' => 'CollectibleHerbsBuilding'],
+        ]);
+
+        $this->amfMock->shouldReceive('collectCollectible')
+            ->once()
+            ->with($account, 7215)
+            ->andReturn('CORRUPT_AMF');
+
+        $this->parserMock->shouldReceive('parse')
+            ->with('CORRUPT_AMF')
+            ->andThrow(new \RuntimeException('Failed to decode AMF'));
+
+        $this->expectException(ActionOutcomeException::class);
+
+        $this->handler()->handle($account, [
+            'grid' => 7215,
+            'mode' => 'collectible',
         ]);
     }
 
