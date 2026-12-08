@@ -47,7 +47,7 @@ final class AuthStabilityTest extends TestCase
         ];
     }
 
-    private function partialAuth(): TsoAuthService|Mockery\MockInterface
+    private function partialAuth(): TsoAuthService&Mockery\MockInterface
     {
         return Mockery::mock(TsoAuthService::class)->makePartial()->shouldAllowMockingProtectedMethods();
     }
