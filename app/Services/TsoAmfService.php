@@ -189,7 +189,7 @@ class TsoAmfService
     {
         $call = $this->buildServerCall($account, $commandType, $actionData, $targetZoneId);
 
-        return $this->client->sendCommand($account, $call, $destination, $operation, $source, $targetZoneId);
+        return $this->client->sendCommand($account, $call, $destination, $operation, $source, (int) $call->zoneID);
     }
 
     /**
@@ -325,7 +325,7 @@ class TsoAmfService
             'SMC',
             'ExecuteServerCall',
             'com.bluebyte.game.servlet.EventHandler',
-            $targetZoneId ?? (int) $account->dso_auth_user
+            $targetZoneId
         );
     }
 
@@ -457,11 +457,6 @@ class TsoAmfService
         $vo->stacks = $stacks;
         $vo->buildingGrid = $grid;
 
-        return $this->sendServerCall(
-            $account,
-            self::CMD_START_TIMED_PRODUCTION,
-            $vo,
-            targetZoneId: (int) $account->dso_auth_user,
-        );
+        return $this->sendServerCall($account, self::CMD_START_TIMED_PRODUCTION, $vo);
     }
 }

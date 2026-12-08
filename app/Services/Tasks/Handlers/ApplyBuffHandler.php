@@ -35,7 +35,7 @@ final readonly class ApplyBuffHandler implements TaskActionHandlerInterface
     private const int HOME_ZONE_RECHECK_AFTER_SECONDS = 60;
 
     /** Session errors are recovered by the action's GameSessionGuard, never swallowed here. */
-    private const array SESSION_ERROR_CODES = [1005, 1012];
+    private const array SESSION_ERROR_CODES = [1001, 1005, 1012];
 
     /** Only these fields are read by BuildingBuffEligibilityValidator. */
     private const array VALIDATION_BUILDING_KEYS = ['buildingName_string', 'buildingName', 'buildingGrid', 'grid', 'upgradeIsInProgress', 'buildingMode', 'isProductionActive'];

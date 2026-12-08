@@ -81,15 +81,29 @@ final class StartTimedProductionEncodingTest extends TestCase
 
         $clientMock->shouldReceive('sendCommand')
             ->once()
-            ->withArgs(function (Account $acc, defaultGame_Communication_VO_dServerCall $call) use ($account) {
-                return $acc === $account
-                    && $call->type === 91
-                    && $call->data instanceof defaultGame_Communication_VO_dTimedProductionVO
-                    && $call->data->productionType === 1
-                    && $call->data->type_string === 'ProductivityBuffLvl3'
-                    && $call->data->amount === 3
-                    && $call->data->stacks === 1
-                    && $call->data->buildingGrid === 1234;
+            ->withArgs(function (
+                Account $acc,
+                defaultGame_Communication_VO_dServerCall $call,
+                string $destination,
+                string $operation,
+                ?string $source,
+                ?int $targetZoneId,
+            ) use ($account): bool {
+                $this->assertSame($account, $acc);
+                $this->assertSame(91, $call->type);
+                $this->assertSame(1601416, $call->zoneID);
+                $this->assertSame('SMC', $destination);
+                $this->assertSame('ExecuteServerCall', $operation);
+                $this->assertSame('com.bluebyte.game.servlet.EventHandler', $source);
+                $this->assertSame(1601416, $targetZoneId);
+                $this->assertInstanceOf(defaultGame_Communication_VO_dTimedProductionVO::class, $call->data);
+                $this->assertSame(1, $call->data->productionType);
+                $this->assertSame('ProductivityBuffLvl3', $call->data->type_string);
+                $this->assertSame(3, $call->data->amount);
+                $this->assertSame(1, $call->data->stacks);
+                $this->assertSame(1234, $call->data->buildingGrid);
+
+                return true;
             })
             ->andReturn('dummy_amf_response');
 

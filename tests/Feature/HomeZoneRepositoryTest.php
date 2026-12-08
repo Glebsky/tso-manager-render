@@ -47,14 +47,19 @@ final class HomeZoneRepositoryTest extends TestCase
         $this->zones = new VersionedZoneCacheInvalidator(Cache::store());
     }
 
-    private function repository(?ZoneParserService $parser = null): HomeZoneRepository
+    private function guard(?ZoneParserService $parser = null): GameSessionGuard
     {
-        $parser ??= $this->parser;
         $auth = Mockery::mock(TsoAuthService::class);
         $auth->shouldNotReceive('ensureAuthenticated');
-        $guard = new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $parser, $this->zones, new GameClientIdentity));
 
-        return new HomeZoneRepository($this->amf, $parser, $guard, $this->zones);
+        return new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $parser ?? $this->parser, $this->zones, new GameClientIdentity));
+    }
+
+    private function repository(?ZoneParserService $parser = null, ?GameSessionGuard $guard = null): HomeZoneRepository
+    {
+        $parser ??= $this->parser;
+
+        return new HomeZoneRepository($this->amf, $parser, $guard ?? $this->guard($parser), $this->zones);
     }
 
     /** @return array<string, mixed> */
@@ -69,14 +74,14 @@ final class HomeZoneRepositoryTest extends TestCase
         ];
     }
 
-    private function account(?int $syncedSecondsAgo): Account
+    private function account(?int $syncedSecondsAgo, string $username = 'home_zone_fixture', string $buildingName = 'Stored'): Account
     {
         return Account::create([
-            'username' => 'home_zone_fixture',
+            'username' => $username,
             'password' => 'fixture',
             'region' => 'ru',
             'zone_data' => [
-                'buildings' => [['buildingGrid' => 1, 'buildingName_string' => 'Stored']],
+                'buildings' => [['buildingGrid' => 1, 'buildingName_string' => $buildingName]],
                 'friends' => [['id' => 7, 'username' => 'friend']],
             ],
             'last_sync_at' => $syncedSecondsAgo === null ? null : now()->subSeconds($syncedSecondsAgo),
@@ -323,5 +328,89 @@ final class HomeZoneRepositoryTest extends TestCase
         $this->expectExceptionCode(1001);
 
         $this->repository()->get($account);
+    }
+
+    public function test_get_inside_game_session_guard_rethrows_1001_instead_of_returning_stale_zone(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+        $account = $this->account(1200);
+        $this->amf->shouldReceive('getZone')->once()->with($account)->andReturn('initializing');
+        $this->parser->shouldReceive('parse')->with('initializing')->once()->andReturn(['errorCode' => 1001]);
+
+        $guard = $this->guard();
+        $repository = $this->repository(guard: $guard);
+
+        try {
+            $guard->run($account, 'Task action', function () use ($repository, $account): array {
+                $this->assertTrue(GameSessionGuard::isActiveFor((int) $account->id));
+
+                return $repository->get($account);
+            });
+            $this->fail('Expected GameServerErrorException(1001) to bubble out of GameSessionGuard::run().');
+        } catch (GameServerErrorException $error) {
+            $this->assertSame(1001, $error->getCode());
+        }
+
+        $this->assertFalse(GameSessionGuard::isActiveFor((int) $account->id));
+    }
+
+    public function test_get_inside_game_session_guard_exhausting_1001_recovery_rethrows_1001_instead_of_returning_stale_zone(): void
+    {
+        config(['game.tasks.max_action_attempts' => 2]);
+        $account = $this->account(1200);
+        // 1 initial get() read + 3 enterHomeZone() confirmation attempts, all returning 1001.
+        $this->amf->shouldReceive('getZone')->times(4)->with($account)->andReturn('initializing');
+        $this->parser->shouldReceive('parse')->with('initializing')->times(4)->andReturn(['errorCode' => 1001]);
+
+        $guard = $this->guard();
+        $repository = $this->repository(guard: $guard);
+
+        $this->expectException(GameServerErrorException::class);
+        $this->expectExceptionCode(1001);
+
+        $guard->run($account, 'Task action', fn (): array => $repository->get($account));
+    }
+
+    public function test_get_inside_game_session_guard_recovers_live_zone_on_1001_instead_of_returning_stale_zone(): void
+    {
+        config(['game.tasks.max_action_attempts' => 2]);
+        $account = $this->account(1200);
+        // Initial read hits 1001 -> enterHomeZone confirms readiness -> retry read returns live zone.
+        $this->amf->shouldReceive('getZone')->times(3)->with($account)->andReturn('initializing', 'live', 'live');
+        $this->parser->shouldReceive('parse')->with('initializing')->once()->andReturn(['errorCode' => 1001]);
+        $this->parser->shouldReceive('parse')->with('live')->twice()->andReturn([
+            'errorCode' => 0,
+            'buildings' => [['buildingGrid' => 2, 'buildingName_string' => 'Live']],
+        ]);
+
+        $guard = $this->guard();
+        $repository = $this->repository(guard: $guard);
+
+        $zone = $guard->run($account, 'Task action', fn (): array => $repository->get($account));
+
+        $this->assertSame('Live', $zone['buildings'][0]['buildingName_string'] ?? null);
+        $this->assertSame('Live', $account->refresh()->zone_data['buildings'][0]['buildingName_string'] ?? null);
+    }
+
+    public function test_get_inside_game_session_guard_does_not_affect_stale_fallback_for_another_account(): void
+    {
+        config(['game.tasks.max_action_attempts' => 1]);
+        $account = $this->account(1200, 'home_zone_fixture_primary', 'PrimaryStored');
+        $otherAccount = $this->account(1200, 'home_zone_fixture_other', 'OtherStored');
+        $this->amf->shouldReceive('getZone')->once()->with($otherAccount)->andReturn('initializing');
+        $this->parser->shouldReceive('parse')->with('initializing')->once()->andReturn(['errorCode' => 1001]);
+
+        $guard = $this->guard();
+        $repository = $this->repository(guard: $guard);
+
+        $zone = $guard->run($account, 'Primary account action', function () use ($repository, $account, $otherAccount): array {
+            $this->assertTrue(GameSessionGuard::isActiveFor((int) $account->id));
+            $this->assertFalse(GameSessionGuard::isActiveFor((int) $otherAccount->id));
+
+            return $repository->get($otherAccount);
+        });
+
+        $this->assertSame('OtherStored', $zone['buildings'][0]['buildingName_string'] ?? null);
+        $this->assertFalse(GameSessionGuard::isActiveFor((int) $account->id));
     }
 }

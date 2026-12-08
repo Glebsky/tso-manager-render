@@ -76,6 +76,39 @@ final class RewardLifecycleTest extends TestCase
         $this->dailyScenario(['errorCode' => 0], null, 'tasks.daily_login.unknown_outcome');
     }
 
+    #[DataProvider('sessionCodes')]
+    public function test_daily_pre_send_session_error_throws_without_sending_reward(int $code): void
+    {
+        $account = $this->account();
+        $amf = Mockery::mock(TsoAmfService::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+        $amf->shouldReceive('getLatestQuestList')->with($account)->once()->andReturn('before');
+        $parser->shouldReceive('parse')->with('before')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => $code]);
+        $amf->shouldNotReceive('sendDailyLoginRewardOk');
+
+        $handler = new CollectDailyLoginRewardHandler($amf, $parser, new DailyLoginQuestSelector, new CommandResponseDecoder($parser));
+        $this->expectException(GameServerErrorException::class);
+        $this->expectExceptionCode($code);
+        $handler->handleResult($account, ['scope' => 'self']);
+    }
+
+    #[DataProvider('sessionCodes')]
+    public function test_daily_post_send_session_error_returns_unknown_outcome_without_retrying(int $code): void
+    {
+        $account = $this->account();
+        $amf = Mockery::mock(TsoAmfService::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+        $amf->shouldReceive('getLatestQuestList')->with($account)->once()->andReturn('before');
+        $parser->shouldReceive('parse')->with('before')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => 0, 'questPool' => ['mQuestVO_vector' => [$this->quest()]]]);
+        $amf->shouldReceive('sendDailyLoginRewardOk')->with($account, 0, 123)->once()->andReturn('ack');
+        $parser->shouldReceive('parse')->with('ack')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => $code]);
+
+        $handler = new CollectDailyLoginRewardHandler($amf, $parser, new DailyLoginQuestSelector, new CommandResponseDecoder($parser));
+        $result = $handler->handleResult($account, ['scope' => 'self']);
+        $this->assertSame('failed', $result->status);
+        $this->assertSame(__('tasks.daily_login.unknown_outcome'), $result->message);
+    }
+
     /** @param array<string,mixed> $ack
      * @param  list<array<string,mixed>>|null  $latest
      */
@@ -237,7 +270,7 @@ final class RewardLifecycleTest extends TestCase
     /** @return array<string,array{int}> */
     public static function sessionCodes(): array
     {
-        return ['expired' => [1005], 'conflict' => [1012]];
+        return ['zone_init' => [1001], 'expired' => [1005], 'conflict' => [1012]];
     }
 
     #[DataProvider('sessionCodes')]
@@ -253,6 +286,7 @@ final class RewardLifecycleTest extends TestCase
         $gateway->shouldNotReceive('queueOrder');
         $handler = new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($this->catalog())), $gateway, Mockery::mock(ZoneParserService::class));
         $this->expectException(GameServerErrorException::class);
+        $this->expectExceptionCode($code);
         $handler->handle($account, $this->payload());
     }
 
@@ -338,5 +372,88 @@ final class RewardLifecycleTest extends TestCase
         $result = (new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($catalog)), $gateway, $parser))->handleResult($account, $this->payload());
         $this->assertSame('skipped', $result->status);
         $this->assertSame(__('tasks.produce_buff.rejected.insufficient_resources', ['grid' => 44, 'recipe' => 'Tome', 'type' => 2]), $result->message);
+    }
+
+    public function test_bookbinder_post_send_deliver_order_1001_returns_delivery_unconfirmed_without_queuing(): void
+    {
+        $account = $this->account();
+        $zones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $gateway = Mockery::mock(ProductionCommandGatewayInterface::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->andReturn(new ZoneSnapshot($this->zone()));
+        $gateway->shouldReceive('deliverOrder')->with($account, 2)->once()->andReturn('delivery-1001');
+        $parser->shouldReceive('parse')->with('delivery-1001')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => 1001]);
+        $gateway->shouldNotReceive('queueOrder');
+
+        $handler = new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($this->catalog())), $gateway, $parser);
+        $result = $handler->handleResult($account, $this->payload());
+
+        $this->assertSame('failed', $result->status);
+        $this->assertSame(__('tasks.produce_buff.delivery_unconfirmed'), $result->message);
+    }
+
+    public function test_bookbinder_post_delivery_1001_throw_during_confirmation_returns_unknown_outcome_without_retrying(): void
+    {
+        $account = $this->account();
+        $zones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $gateway = Mockery::mock(ProductionCommandGatewayInterface::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->ordered()->andReturn(new ZoneSnapshot($this->zone()));
+        $gateway->shouldReceive('deliverOrder')->with($account, 2)->once()->ordered()->andReturn('delivery-ok');
+        $parser->shouldReceive('parse')->with('delivery-ok')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => 0]);
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->ordered()->andThrow(new GameServerErrorException(1001, 'Failed to initialize zone'));
+        $gateway->shouldNotReceive('queueOrder');
+
+        $handler = new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($this->catalog())), $gateway, $parser);
+        $result = $handler->handleResult($account, $this->payload());
+
+        $this->assertSame('failed', $result->status);
+        $this->assertSame(__('tasks.produce_buff.unknown_outcome', ['grid' => 44, 'recipe' => 'Tome']), $result->message);
+    }
+
+    public function test_bookbinder_post_enqueue_1001_throw_during_confirmation_returns_unknown_outcome_without_retrying(): void
+    {
+        $account = $this->account();
+        $zones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $gateway = Mockery::mock(ProductionCommandGatewayInterface::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+
+        $before = $this->zone();
+        $before['production_queues'] = [];
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->ordered()->andReturn(new ZoneSnapshot($before));
+        $gateway->shouldNotReceive('deliverOrder');
+        $gateway->shouldReceive('queueOrder')->with($account, 44, 2, 'Tome', 1, 1)->once()->ordered()->andReturn('queued-ok');
+        $parser->shouldReceive('parse')->with('queued-ok')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => 0]);
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->ordered()->andThrow(new GameServerErrorException(1001, 'Failed to initialize zone'));
+
+        $handler = new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($this->catalog())), $gateway, $parser);
+        $result = $handler->handleResult($account, $this->payload());
+
+        $this->assertSame('failed', $result->status);
+        $this->assertSame(__('tasks.produce_buff.unknown_outcome', ['grid' => 44, 'recipe' => 'Tome']), $result->message);
+    }
+
+    public function test_bookbinder_post_send_queue_order_1001_returns_unknown_outcome_without_retrying(): void
+    {
+        $account = $this->account();
+        $zones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $gateway = Mockery::mock(ProductionCommandGatewayInterface::class);
+        $parser = Mockery::mock(ZoneParserService::class);
+
+        $before = $this->zone();
+        $before['production_queues'] = [];
+        $zones->shouldReceive('forAccount')->with($account, true)->once()->ordered()->andReturn(new ZoneSnapshot($before));
+        $gateway->shouldNotReceive('deliverOrder');
+        $gateway->shouldReceive('queueOrder')->with($account, 44, 2, 'Tome', 1, 1)->once()->ordered()->andReturn('queued-1001');
+        $parser->shouldReceive('parse')->with('queued-1001')->once()->andReturn(['server_response_confirmed' => true, 'errorCode' => 1001]);
+
+        $handler = new ProduceBuffHandler($zones, new ProductionOrderPolicy(new ConfigProductionCatalog($this->catalog())), $gateway, $parser);
+        $result = $handler->handleResult($account, $this->payload());
+
+        $this->assertSame('failed', $result->status);
+        $this->assertSame(__('tasks.produce_buff.unknown_outcome', ['grid' => 44, 'recipe' => 'Tome']), $result->message);
+        $this->assertStringNotContainsString('Failed to initialize zone', $result->message);
     }
 }

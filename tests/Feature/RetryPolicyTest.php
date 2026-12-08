@@ -261,6 +261,127 @@ class RetryPolicyTest extends TestCase
         $this->assertSame(2, $innerCalls);
     }
 
+    public function test_1001_on_attempt_1_waits_3s_without_identity_renewal_confirms_home_zone_and_retries(): void
+    {
+        config([
+            'game.tasks.max_action_attempts' => 3,
+            'game.tasks.zone_init_retry_delay' => 3,
+        ]);
+
+        $zoneConfirmed = false;
+        $this->amf->shouldReceive('getZone')->once()->with($this->account)->andReturn('zone');
+        $parser = Mockery::mock(ZoneParserService::class);
+        $parser->shouldReceive('parse')->once()->with('zone')->andReturnUsing(function () use (&$zoneConfirmed): array {
+            $zoneConfirmed = true;
+
+            return ['errorCode' => 0, 'buildings' => [['id' => 1]]];
+        });
+        $this->app->instance(ZoneParserService::class, $parser);
+
+        $this->amf->shouldNotReceive('invalidateSession');
+        $this->amf->shouldNotReceive('resetClient');
+        $this->auth->shouldNotReceive('resetSession');
+        $this->auth->shouldNotReceive('ensureAuthenticated');
+
+        $identities = new GameClientIdentity;
+        $initialIdentity = $identities->current($this->account);
+
+        $calls = 0;
+        $result = $this->policy()->execute($this->account, 'produce_buff', function () use (&$calls, &$zoneConfirmed): string {
+            $calls++;
+            if ($calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+            $this->assertTrue($zoneConfirmed, 'enterHomeZone must succeed before retrying the action');
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+        $this->assertSame($initialIdentity, $identities->current($this->account));
+        Sleep::assertSleptTimes(1);
+        Sleep::assertSequence([Sleep::for(3)->seconds()]);
+    }
+
+    public function test_1001_on_attempts_1_and_2_renews_identity_on_attempt_2_waits_6s_confirms_home_zone_and_retries(): void
+    {
+        config([
+            'game.tasks.max_action_attempts' => 3,
+            'game.tasks.zone_init_retry_delay' => 3,
+        ]);
+
+        $zoneConfirmations = 0;
+        $this->amf->shouldReceive('getZone')->twice()->with($this->account)->andReturn('zone-1', 'zone-2');
+        $parser = Mockery::mock(ZoneParserService::class);
+        $parser->shouldReceive('parse')->with('zone-1')->once()->andReturnUsing(function () use (&$zoneConfirmations): array {
+            $zoneConfirmations++;
+
+            return ['errorCode' => 0, 'buildings' => [['id' => 1]]];
+        });
+        $parser->shouldReceive('parse')->with('zone-2')->once()->andReturnUsing(function () use (&$zoneConfirmations): array {
+            $zoneConfirmations++;
+
+            return ['errorCode' => 0, 'buildings' => [['id' => 1]]];
+        });
+        $this->app->instance(ZoneParserService::class, $parser);
+
+        $this->amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $this->amf->shouldNotReceive('resetClient');
+        $this->auth->shouldNotReceive('resetSession');
+        $this->auth->shouldNotReceive('ensureAuthenticated');
+
+        $identities = new GameClientIdentity;
+        $initialIdentity = $identities->current($this->account);
+
+        $calls = 0;
+        $result = $this->policy()->execute($this->account, 'produce_buff', function () use (&$calls, &$zoneConfirmations): string {
+            $calls++;
+            if ($calls <= 2) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+            $this->assertSame(2, $zoneConfirmations);
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(3, $calls);
+        $this->assertNotSame($initialIdentity, $identities->current($this->account));
+        Sleep::assertSleptTimes(2);
+        Sleep::assertSequence([Sleep::for(3)->seconds(), Sleep::for(6)->seconds()]);
+    }
+
+    public function test_exhausting_max_action_attempts_with_1001_throws_without_confirming_home_zone_on_last_attempt(): void
+    {
+        config([
+            'game.tasks.max_action_attempts' => 3,
+            'game.tasks.zone_init_retry_delay' => 3,
+        ]);
+
+        $this->zoneReadsSucceed(2);
+        $this->amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $this->amf->shouldNotReceive('resetClient');
+        $this->auth->shouldNotReceive('resetSession');
+        $this->auth->shouldNotReceive('ensureAuthenticated');
+
+        $calls = 0;
+
+        try {
+            $this->policy()->execute($this->account, 'produce_buff', function () use (&$calls): string {
+                $calls++;
+
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            });
+            $this->fail('Expected GameServerErrorException(1001)');
+        } catch (GameServerErrorException $e) {
+            $this->assertSame(1001, $e->getCode());
+            $this->assertSame(3, $calls);
+            Sleep::assertSleptTimes(2);
+            Sleep::assertSequence([Sleep::for(3)->seconds(), Sleep::for(6)->seconds()]);
+        }
+    }
+
     // ── TsoAmfService ────────────────────────────────────────────────────
 
     /**
