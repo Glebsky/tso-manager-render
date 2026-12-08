@@ -70,6 +70,8 @@ return [
     'account.fast_parse_placeholder' => 'Paste /play page URL, parameter string or console output here...',
     'account.fast_parse_success' => 'Parameters detected successfully!',
     'account.grid_number' => 'Grid #{id}',
+        'account.building_new' => 'New',
+        'account.building_new_hint' => 'Not in the game catalog yet: {id}. Re-import the game localization to get its name and icon.',
     'account.guests' => 'Guests',
     'account.howto_console_error' => 'Could not find the parameters. Make sure you are on the game loading page (play)!',
     'account.howto_step1' => 'Open the game page where the map itself is loading (e.g.',
