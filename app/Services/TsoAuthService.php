@@ -169,14 +169,20 @@ class TsoAuthService
 
         $server = self::SERVERS[$region];
         $cookieFile = $this->getCookieFile($account);
+
+        // Read the learned flow BEFORE resetSession(): it forgets the cached
+        // flow, which made every login start with a failing legacy attempt for
+        // Ubisoft-only accounts and pushed the portal into CAPTCHA.
+        $preferred = $this->preferredFlow($account);
         $this->resetSession($account);
 
-        $order = $this->preferredFlow($account) === 'oauth'
+        $order = $preferred === 'oauth'
             ? ['oauth', 'legacy']
             : ['legacy', 'oauth'];
 
         $params = null;
         $exceptions = [];
+        $challenge = null;
 
         foreach ($order as $flow) {
             if (is_file($cookieFile)) {
@@ -195,23 +201,31 @@ class TsoAuthService
                 $errMsg = $e->getMessage();
                 Log::warning("[TsoAuth] {$flow} login failed for account #{$account->id}: ".CredentialRedactor::redact($errMsg, $account));
 
+                // A challenge on one provider says nothing about the other one:
+                // keep going so an account that works via the second flow is
+                // not parked for 15 minutes behind a CAPTCHA it never needed.
                 if ($this->isCaptchaOr2faError($errMsg)) {
-                    Cache::put($cooldownKey, $errMsg, 900);
-                    $account->update(['status' => AccountStatus::SessionExpired->value]);
-
-                    throw $e;
-                }
-
-                if ($this->preferredFlow($account) === $flow) {
-                    Cache::forget(self::AUTH_FLOW_KEY.$account->id);
+                    $challenge ??= $e;
                 }
 
                 $exceptions[$flow] = $e;
             }
         }
 
+        if ($params === null && $preferred === 'oauth') {
+            // resetSession() dropped the learned flow; a failed attempt (network,
+            // wrong password) must not silently demote the account to legacy-first.
+            $this->rememberFlow($account, $preferred);
+        }
+
+        if ($params === null && $challenge !== null) {
+            Cache::put($cooldownKey, $challenge->getMessage(), 900);
+            $account->update(['status' => AccountStatus::SessionExpired->value]);
+
+            throw $challenge;
+        }
+
         if ($params === null) {
-            $preferred = $this->preferredFlow($account);
             $firstException = reset($exceptions);
             $chosenException = $exceptions[$preferred]
                 ?? $exceptions['legacy']
@@ -226,12 +240,14 @@ class TsoAuthService
         Cache::forget("tso:session_invalidated:{$account->id}");
 
         if (empty($params['bburl'])) {
-            if (! empty($account->bb_url) && TsoCurlHelper::isValidBbUrl((string) $account->bb_url)) {
-                $params['bburl'] = (string) $account->bb_url;
-            } elseif (! empty($account->region) && isset(self::SERVERS[$account->region])) {
-                $portalHost = (string) parse_url(self::SERVERS[$account->region]['domain'], PHP_URL_HOST);
-                $domain = preg_replace('/^www\./i', '', $portalHost);
-                $params['bburl'] = sprintf('https://r01-ls.%s/', $domain);
+            // Since the Unity client (2026-11-30) the play page carries only the
+            // ULS parameters, and the old rNN-ls.<portal> hosts are switched off.
+            // Reusing a stored ULS URL is safe; guessing a legacy host is not.
+            $stored = (string) $account->bb_url;
+            if ($stored !== '' && TsoCurlHelper::isUnifiedLoadServerUrl($stored) && TsoCurlHelper::isValidBbUrl($stored)) {
+                $params['bburl'] = $stored;
+            } else {
+                throw new RuntimeException("Game page did not provide a load server URL for account #{$account->id}");
             }
         }
 
@@ -239,12 +255,16 @@ class TsoAuthService
             throw new RuntimeException("Untrusted or invalid load server URL (bb_url) in game response: {$params['bburl']}");
         }
 
+        $nextStatus = $account->status === AccountStatus::Syncing->value
+            ? AccountStatus::Syncing->value
+            : AccountStatus::Active->value;
+
         $account->update([
             'dso_auth_user' => $params['dsoAuthUser'],
             'dso_auth_token' => $params['dsoAuthToken'],
             'bb_url' => $params['bburl'],
             'nickname' => $params['nickName'],
-            'status' => AccountStatus::Online->value,
+            'status' => $nextStatus,
         ]);
 
         $this->markSessionVerified($account);
@@ -413,7 +433,7 @@ class TsoAuthService
      */
     public function verifySession(Account $account): bool
     {
-        if (Cache::pull("tso:session_invalidated:{$account->id}")) {
+        if (Cache::get("tso:session_invalidated:{$account->id}")) {
             Log::info("[TsoAuth] Session was explicitly invalidated for account #{$account->id}, skipping probe");
 
             return false;
@@ -443,23 +463,17 @@ class TsoAuthService
             return $this->verifyUnifiedSession($account, $bbUrl, $cookieFile);
         }
 
-        $ch = TsoCurlHelper::init(rtrim($bbUrl, '/').'/authenticate', [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => http_build_query([
-                'DSOAUTHUSER' => (string) $account->dso_auth_user,
-                'DSOAUTHTOKEN' => (string) $account->dso_auth_token,
-            ]),
-            CURLOPT_COOKIEFILE => $cookieFile,
-            CURLOPT_COOKIEJAR => $cookieFile,
-            CURLOPT_HTTPHEADER => array_merge(
-                ['Content-Type: application/x-www-form-urlencoded'],
-                TsoCurlHelper::defaultFlashHeaders(),
-            ),
-        ]);
+        [$status, $response, $errorCode] = $this->probeLegacyAuthenticate($account, $bbUrl, $cookieFile);
 
-        $response = curl_exec($ch);
-        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $errorCode = curl_errno($ch);
+        // The pre-ULS load servers (rNN-ls.<portal>) were switched off after the
+        // migration and Cloudflare answers 520-526 for them forever. Nobody can
+        // hold a working session there, so a fresh login is safe and is the only
+        // way to learn the new ULS bb_url from the play page.
+        if ($status >= 520 && $status <= 526) {
+            Log::warning("[TsoAuth] Legacy load server for account #{$account->id} is gone (Cloudflare HTTP {$status}); forcing re-login to pick up the new load server");
+
+            return false;
+        }
 
         // An inconclusive probe must not fall through to login: creating a new
         // session can invalidate the still-working token held by another client.
@@ -480,6 +494,32 @@ class TsoAuthService
         Log::info("[TsoAuth] Session probe for account #{$account->id}: HTTP {$status}, alive=".($alive ? 'yes' : 'no'));
 
         return $alive;
+    }
+
+    /**
+     * One POST to the legacy bb/authenticate endpoint.
+     *
+     * @return array{0: int, 1: string|false, 2: int} HTTP status, body, cURL errno
+     */
+    protected function probeLegacyAuthenticate(Account $account, string $bbUrl, string $cookieFile): array
+    {
+        $ch = TsoCurlHelper::init(rtrim($bbUrl, '/').'/authenticate', [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query([
+                'DSOAUTHUSER' => (string) $account->dso_auth_user,
+                'DSOAUTHTOKEN' => (string) $account->dso_auth_token,
+            ]),
+            CURLOPT_COOKIEFILE => $cookieFile,
+            CURLOPT_COOKIEJAR => $cookieFile,
+            CURLOPT_HTTPHEADER => array_merge(
+                ['Content-Type: application/x-www-form-urlencoded'],
+                TsoCurlHelper::defaultFlashHeaders(),
+            ),
+        ]);
+
+        $response = curl_exec($ch);
+
+        return [(int) curl_getinfo($ch, CURLINFO_HTTP_CODE), is_string($response) ? $response : false, curl_errno($ch)];
     }
 
     private function verifyUnifiedSession(Account $account, string $bbUrl, string $cookieFile): bool
@@ -512,8 +552,10 @@ class TsoAuthService
         $code = is_array($decoded) && is_string($decoded['code'] ?? null) ? $decoded['code'] : null;
         $state = is_array($decoded) && is_string($decoded['state'] ?? null) ? $decoded['state'] : null;
 
-        if ($status === 401 || $status === 403 || $code === 'invalid_token') {
-            Log::info("[TsoAuth] ULS session probe for account #{$account->id}: HTTP {$status}, alive=no");
+        if (in_array($status, [400, 401, 403, 404], true)
+            || in_array($code, ['invalid_token', 'unknown_realm', 'bad_request'], true)
+        ) {
+            Log::info("[TsoAuth] ULS session probe for account #{$account->id}: HTTP {$status}".($code !== null ? " ({$code})" : '').', alive=no');
 
             return false;
         }

@@ -333,10 +333,19 @@ class ScheduledTaskBuffTest extends TestCase
 
     public function test_executes_self_buff_task_successfully(): void
     {
-        $account = $this->createAccount(
-            [],
-            [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 5, 'buffName_string' => 'AuntIrma']]
-        );
+        $account = Account::create([
+            'username' => 'testuser',
+            'password' => 'secret',
+            'region' => 'ru',
+            'nickname' => 'testuser',
+            'dso_auth_user' => '10001',
+            'last_sync_at' => now(),
+            'zone_data' => [
+                'friends' => [],
+                'availableBuffs' => [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 5, 'buffName_string' => 'AuntIrma']],
+                'buildings' => [['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []]],
+            ],
+        ]);
 
         $task = ScheduledTask::create([
             'account_id' => $account->id,
@@ -437,10 +446,19 @@ class ScheduledTaskBuffTest extends TestCase
 
     public function test_execution_fails_with_mapped_error_message(): void
     {
-        $account = $this->createAccount(
-            [],
-            [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 5, 'buffName_string' => 'AuntIrma']]
-        );
+        $account = Account::create([
+            'username' => 'testuser',
+            'password' => 'secret',
+            'region' => 'ru',
+            'nickname' => 'testuser',
+            'dso_auth_user' => '10001',
+            'last_sync_at' => now(),
+            'zone_data' => [
+                'friends' => [],
+                'availableBuffs' => [['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 5, 'buffName_string' => 'AuntIrma']],
+                'buildings' => [['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []]],
+            ],
+        ]);
 
         $task = ScheduledTask::create([
             'account_id' => $account->id,
@@ -729,7 +747,11 @@ class ScheduledTaskBuffTest extends TestCase
         $this->parserMock->shouldReceive('parse')
             ->once()
             ->with('raw_empty_zone_amf')
-            ->andReturn(['errorCode' => 0, 'availableBuffs' => []]);
+            ->andReturn([
+                'errorCode' => 0,
+                'availableBuffs' => [],
+                'buildings' => [['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []]],
+            ]);
 
         // applyBuff should NEVER be called since buff is missing
         $this->amfMock->shouldNotReceive('applyBuff');
@@ -749,9 +771,24 @@ class ScheduledTaskBuffTest extends TestCase
 
     public function test_switches_to_another_stack_of_same_buff_type(): void
     {
-        $account = $this->createAccount([], [
-            ['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 1, 'buffName_string' => 'AuntIrma'],
-            ['uniqueId1' => 33, 'uniqueId2' => 44, 'amount' => 5, 'buffName_string' => 'AuntIrma'],
+        $account = Account::create([
+            'username' => 'testuser',
+            'password' => 'secret',
+            'region' => 'ru',
+            'nickname' => 'testuser',
+            'dso_auth_user' => '10001',
+            'last_sync_at' => now(),
+            'zone_data' => [
+                'friends' => [],
+                'availableBuffs' => [
+                    ['uniqueId1' => 11, 'uniqueId2' => 22, 'amount' => 1, 'buffName_string' => 'AuntIrma'],
+                    ['uniqueId1' => 33, 'uniqueId2' => 44, 'amount' => 5, 'buffName_string' => 'AuntIrma'],
+                ],
+                'buildings' => [
+                    ['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []],
+                    ['buildingGrid' => 1600, 'buildingName_string' => 'Brewery', 'buffs' => []],
+                ],
+            ],
         ]);
 
         $task = ScheduledTask::create([
@@ -953,7 +990,11 @@ class ScheduledTaskBuffTest extends TestCase
         $this->parserMock->shouldReceive('parse')
             ->once()
             ->with('raw_empty_home_zone')
-            ->andReturn(['errorCode' => 0, 'availableBuffs' => []]);
+            ->andReturn([
+                'errorCode' => 0,
+                'availableBuffs' => [],
+                'buildings' => [['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []]],
+            ]);
 
         // Friend zone must NEVER be queried
         $this->amfMock->shouldNotReceive('getZone')->with(Mockery::any(), $friendId);
@@ -999,7 +1040,11 @@ class ScheduledTaskBuffTest extends TestCase
         $this->parserMock->shouldReceive('parse')
             ->once()
             ->with('raw_empty_home_zone')
-            ->andReturn(['errorCode' => 0, 'availableBuffs' => []]);
+            ->andReturn([
+                'errorCode' => 0,
+                'availableBuffs' => [],
+                'buildings' => [['buildingGrid' => 1500, 'buildingName_string' => 'Farm', 'buffs' => []]],
+            ]);
 
         $this->amfMock->shouldNotReceive('applyBuff');
 

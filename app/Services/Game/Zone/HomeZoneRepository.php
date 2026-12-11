@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace App\Services\Game\Zone;
 
 use App\Exceptions\GameServerErrorException;
+use App\Exceptions\HomeZoneNotReadyException;
 use App\Models\Account;
 use App\Services\Game\Session\GameSessionGuard;
-use App\Services\GameErrorResolver;
 use App\Services\TsoAmfService;
 use App\Services\ZoneParserService;
 use Carbon\CarbonInterface;
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 
 /**
- * The player's home zone, read from the game at most once per freshness window.
+ * The player's home zone: serve a fresh persisted snapshot without another game read.
  *
  * The persisted `accounts.zone_data` (+ `last_sync_at`) is the cache: it is
  * fresh while younger than `game.home_zone_cache_ttl_seconds` and no mutation
@@ -61,13 +62,15 @@ final readonly class HomeZoneRepository
 
         try {
             return $this->refresh($account);
-        } catch (GameServerErrorException $e) {
-            if ($allowStaleFallback && (int) $e->getCode() === 1001) {
+        } catch (GameServerErrorException|HomeZoneNotReadyException $e) {
+            $isInitializing = $e instanceof HomeZoneNotReadyException || (int) $e->getCode() === 1001;
+            if ($allowStaleFallback && $isInitializing && ! GameSessionGuard::isActiveFor((int) $account->id)) {
                 $stale = $this->stale($account, $maxStaleAgeSeconds);
                 if ($stale !== null) {
                     Log::warning(sprintf(
-                        '[HomeZoneRepository] Account #%d: live zone read returned 1001 (initializing). Using stale zone fallback (age: %ds).',
+                        '[HomeZoneRepository] Account #%d: live zone read not ready (%s). Using stale zone fallback (age: %ds).',
                         $account->id,
+                        $e->getMessage(),
                         (int) ($this->ageSeconds($account) ?? 0)
                     ));
 
@@ -142,7 +145,7 @@ final readonly class HomeZoneRepository
     }
 
     /**
-     * One guarded live CMD_ZONE_LOGIN read, persisted once.
+     * Refresh the home island under a single session guard; persist only the ready snapshot.
      *
      * @return array<string, mixed>
      *
@@ -150,11 +153,15 @@ final readonly class HomeZoneRepository
      */
     public function refresh(Account $account): array
     {
-        $zone = $this->guard->run($account, 'Home zone read', function () use ($account): array {
-            $zone = $this->parser->parse($this->amf->getZone($account));
-            $errorCode = (int) ($zone['errorCode'] ?? 0);
-            if ($errorCode !== 0) {
-                throw new GameServerErrorException($errorCode, GameErrorResolver::getMessage($errorCode));
+        // Share this allowance across guard attempts; only the read, never a game action, is repeated here.
+        $canRecheckEmpty = (int) config('game.tasks.max_action_attempts', 3) > 1;
+        $zone = $this->guard->run($account, 'Home zone read', function () use ($account, &$canRecheckEmpty): array {
+            $zone = $this->readLiveZone($account);
+            if ($canRecheckEmpty && ($zone['buildings'] ?? null) === []) {
+                $canRecheckEmpty = false;
+                Sleep::for(max(1, (int) config('game.tasks.zone_init_retry_delay', 3)))->seconds();
+
+                return $this->readLiveZone($account);
             }
 
             return $zone;
@@ -163,12 +170,23 @@ final readonly class HomeZoneRepository
         return $this->persist($account, $zone);
     }
 
+    /** @return array<string, mixed> */
+    private function readLiveZone(Account $account): array
+    {
+        $zone = $this->parser->parse($this->amf->getZone($account));
+        HomeZoneResponseValidator::assertValidHeader($zone);
+
+        return $zone;
+    }
+
     /**
      * @param  array<string, mixed>  $zone
      * @return array<string, mixed>
      */
     public function persist(Account $account, array $zone): array
     {
+        $zone = HomeZoneResponseValidator::assertNonEmptyBuildings($zone);
+
         $existingFriends = is_array($account->zone_data) && is_array($account->zone_data['friends'] ?? null)
             ? $account->zone_data['friends']
             : [];

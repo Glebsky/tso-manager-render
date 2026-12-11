@@ -6,19 +6,21 @@ namespace App\Services\Tasks\Handlers;
 
 use App\Enums\BuildingClickMode;
 use App\Enums\TaskType;
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\BuildingNotClickableException;
 use App\Exceptions\GameServerErrorException;
 use App\Exceptions\InvalidTaskTypeException;
 use App\Models\Account;
 use App\Services\Game\BuildingClickResolver;
 use App\Services\Game\ClickableBuildingListService;
+use App\Services\Game\Commands\CommandResponseDecoder;
+use App\Services\Game\Zone\HomeZoneResponseValidator;
 use App\Services\GameErrorResolver;
 use App\Services\Tasks\Contracts\TaskActionHandlerInterface;
 use App\Services\TsoAmfService;
 use App\Services\ZoneParserService;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 final readonly class CollectBuildingHandler implements TaskActionHandlerInterface
 {
@@ -57,10 +59,7 @@ final readonly class CollectBuildingHandler implements TaskActionHandlerInterfac
         $zoneAmf = $this->amf->getZone($account);
         $zone = $this->zones->parse($zoneAmf);
 
-        $errorCode = (int) ($zone['errorCode'] ?? 0);
-        if ($errorCode !== 0) {
-            throw new GameServerErrorException($errorCode, GameErrorResolver::getMessage($errorCode));
-        }
+        HomeZoneResponseValidator::assertReady($zone);
 
         $buildings = (array) ($zone['buildings'] ?? []);
         $targetBuilding = null;
@@ -102,7 +101,13 @@ final readonly class CollectBuildingHandler implements TaskActionHandlerInterfac
             BuildingClickMode::QuestTrigger, BuildingClickMode::Auto => $this->amf->sendBuildingSelectedQuestTrigger($account, $grid),
         };
 
-        $responseCode = $this->extractErrorCode($rawAmf);
+        $responseCode = (new CommandResponseDecoder($this->zones))->decodedErrorCode($rawAmf);
+
+        if ($responseCode === null) {
+            Log::warning("[CollectBuilding] Account #{$account->id}: building {$buildingName} at grid {$grid} returned unconfirmed or unparseable response; outcome unknown");
+
+            throw new ActionOutcomeException('Building collection response unconfirmed; outcome unknown.');
+        }
 
         if ($responseCode === 0) {
             ClickableBuildingListService::clearCache($account->id);
@@ -125,16 +130,5 @@ final readonly class CollectBuildingHandler implements TaskActionHandlerInterfac
         Log::warning("[CollectBuilding] Account #{$account->id}: building {$buildingName} at grid {$grid} skipped with game error code {$responseCode}");
 
         return GameErrorResolver::getMessage($responseCode);
-    }
-
-    private function extractErrorCode(string $rawAmf): int
-    {
-        try {
-            $parsed = $this->zones->parse($rawAmf);
-
-            return (int) ($parsed['errorCode'] ?? 0);
-        } catch (Throwable) {
-            return 0;
-        }
     }
 }

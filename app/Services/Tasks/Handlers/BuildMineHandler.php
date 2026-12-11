@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Tasks\Handlers;
 
 use App\Enums\TaskType;
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\GameServerErrorException;
 use App\Exceptions\InvalidTaskTypeException;
 use App\Exceptions\TaskExecutionException;
 use App\Models\Account;
+use App\Services\Game\Commands\CommandResponseDecoder;
 use App\Services\Game\Mines\Contracts\MineCommandGatewayInterface;
 use App\Services\Game\Mines\Contracts\ZoneSnapshotProviderInterface;
 use App\Services\Game\Mines\MinePlacementPolicy;
@@ -18,7 +20,6 @@ use App\Services\GameErrorResolver;
 use App\Services\Tasks\Contracts\TaskActionHandlerInterface;
 use App\Services\ZoneParserService;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
 final readonly class BuildMineHandler implements TaskActionHandlerInterface
 {
@@ -98,12 +99,19 @@ final readonly class BuildMineHandler implements TaskActionHandlerInterface
         }
 
         $rawAmf = $this->gateway->buildMine($account, $decision->definition->buildingNumber, $grid);
-        $responseCode = $this->extractErrorCode($rawAmf);
+        $responseCode = (new CommandResponseDecoder($this->zoneParser))->decodedErrorCode($rawAmf);
 
         if ($responseCode === 0) {
             MineTargetListService::clearCache($account->id);
 
             return __('tasks.build_mine.built', ['name' => $decision->mineName, 'grid' => $grid]);
+        }
+
+        if ($responseCode === null) {
+            Log::warning("[BuildMine] Account #{$account->id}: grid {$grid} returned unconfirmed or unparseable response after the command was sent. Outcome unknown.");
+            MineTargetListService::clearCache($account->id);
+
+            throw new ActionOutcomeException(__('tasks.build_mine.unknown_outcome', ['grid' => $grid]));
         }
 
         if (in_array($responseCode, self::SESSION_ERROR_CODES, true)) {
@@ -136,18 +144,5 @@ final readonly class BuildMineHandler implements TaskActionHandlerInterface
         }
 
         return null;
-    }
-
-    private function extractErrorCode(string $rawAmf): int
-    {
-        try {
-            $parsed = $this->zoneParser->parse($rawAmf);
-
-            return (int) ($parsed['errorCode'] ?? 0);
-        } catch (Throwable) {
-            Log::warning('[BuildMine] unparseable response');
-
-            return 0;
-        }
     }
 }

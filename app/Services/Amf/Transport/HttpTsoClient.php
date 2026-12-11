@@ -97,6 +97,44 @@ class HttpTsoClient implements TsoClientInterface
         return sprintf('tso:amf_session:%d:%d:%d', $accountId, $this->sessionGeneration($accountId), $zoneId);
     }
 
+    private function sharedDsIdKey(int $accountId): string
+    {
+        return sprintf('tso:amf_dsid:%d:%d', $accountId, $this->sessionGeneration($accountId));
+    }
+
+    private function readSharedDsId(int $accountId, string $authToken): ?string
+    {
+        $record = Cache::get($this->sharedDsIdKey($accountId));
+
+        if (! is_array($record)
+            || ! is_string($record['ds_id'] ?? null)
+            || ! is_string($record['auth_token'] ?? null)
+            || $record['ds_id'] === ''
+            || $record['ds_id'] === 'nil'
+            || $record['auth_token'] !== $authToken
+        ) {
+            return null;
+        }
+
+        return $record['ds_id'];
+    }
+
+    private function writeSharedDsId(int $accountId, string $dsId, string $authToken): void
+    {
+        if ($dsId === '' || $dsId === 'nil') {
+            return;
+        }
+
+        Cache::put(
+            $this->sharedDsIdKey($accountId),
+            [
+                'ds_id' => $dsId,
+                'auth_token' => $authToken,
+            ],
+            now()->addSeconds((int) config('game.session_ttl_seconds', 300)),
+        );
+    }
+
     /**
      * Read the game session shared by every process (scheduler, queue worker,
      * web requests). Records are bound to the web auth token they were created
@@ -433,7 +471,7 @@ class HttpTsoClient implements TsoClientInterface
                 throw GameServerMaintenanceException::fromResponse($lsStatus, $lsRes);
             }
 
-            if ($lsStatus >= 300 && $lsStatus < 400) {
+            if (in_array($lsStatus, [401, 403], true) || ($lsStatus >= 300 && $lsStatus < 400)) {
                 throw new SessionExpiredException("Load Server returned status {$lsStatus}: session expired or invalid.");
             }
 
@@ -538,7 +576,9 @@ class HttpTsoClient implements TsoClientInterface
             $dsId = 'nil';
             $amfServerUrl = $this->resolveServerUrl($account, $zoneId, $dsId);
 
-            $resolvedDsId = ($dsId !== null && $dsId !== 'nil') ? $dsId : ($this->dsIds[$accountId] ?? 'nil');
+            $resolvedDsId = ($dsId !== null && $dsId !== 'nil')
+                ? $dsId
+                : ($this->dsIds[$accountId] ?? $this->readSharedDsId($accountId, $authToken) ?? 'nil');
             $cookieFile = $this->authService->getCookieFile($account);
             if ($cookieFile === '' || $amfServerUrl === '') {
                 throw new \RuntimeException('Invalid AMF server URL or cookie file.');
@@ -552,8 +592,9 @@ class HttpTsoClient implements TsoClientInterface
                 'resolved_at' => microtime(true),
             ];
 
-            if ($dsId !== null && $dsId !== 'nil') {
-                $this->dsIds[$accountId] = $dsId;
+            if ($resolvedDsId !== 'nil') {
+                $this->dsIds[$accountId] = $resolvedDsId;
+                $this->writeSharedDsId($accountId, $resolvedDsId, $authToken);
             }
 
             $this->writeSharedSession($accountId, $zoneId, $session);
@@ -648,6 +689,7 @@ class HttpTsoClient implements TsoClientInterface
         $session['resolved_at'] = microtime(true);
         $this->clients[$clientKey] = $session;
         $this->writeSharedSession($accountId, $zoneId, $session);
+        $this->writeSharedDsId($accountId, $session['ds_id'], $authToken);
 
         return $response;
     }

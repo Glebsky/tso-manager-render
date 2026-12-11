@@ -1,0 +1,6 @@
+interface:
+  display_name: "TSO AMF Protocol"
+  short_description: "Add or change a game command, VO, response parsing and AMF fixtures"
+
+policy:
+  allow_implicit_invocation: true

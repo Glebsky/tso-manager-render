@@ -97,7 +97,9 @@ final class SessionReuseTest extends TestCase
         $authService = $this->app->make(TsoAuthService::class);
         $authService->resetSession($account);
 
-        // verifySession must return false without attempting HTTP requests because session was invalidated
+        // verifySession must return false without attempting HTTP requests because session was invalidated,
+        // and must keep rejecting probes until a login actually succeeds.
+        $this->assertFalse($authService->verifySession($account));
         $this->assertFalse($authService->verifySession($account));
     }
 
@@ -153,5 +155,35 @@ final class SessionReuseTest extends TestCase
         $this->assertSame('token_session', $params['dsoAuthToken']);
         $this->assertSame('3001', $params['dsoAuthUser']);
         $this->assertSame('https://r02-ls.thesettlersonline.ru/', $params['bburl']);
+    }
+
+    public function test_login_does_not_mark_account_online_before_home_zone_is_confirmed(): void
+    {
+        $account = Account::create([
+            'username' => 'login_status_user',
+            'password' => 'secret',
+            'region' => 'ru',
+            'nickname' => 'LoginStatusUser',
+            'status' => 'session_expired',
+        ]);
+
+        $authService = new class($this->app->make(TsoPlayPageParser::class), $this->app->make(UbisoftConnectAuthClient::class)) extends TsoAuthService
+        {
+            public function loginLegacy(Account $account, string $cookieFile, array $server): array
+            {
+                return [
+                    'dsoAuthToken' => 'fresh_token',
+                    'dsoAuthUser' => '445566',
+                    'bburl' => 'https://r02-ls.thesettlersonline.ru/',
+                    'zoneId' => '445566',
+                    'nickName' => 'FreshNick',
+                ];
+            }
+        };
+
+        $authService->login($account);
+
+        $account->refresh();
+        $this->assertSame('active', $account->status);
     }
 }

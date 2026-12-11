@@ -1,0 +1,6 @@
+interface:
+  display_name: "TSO Game Auth"
+  short_description: "Game login and session rules: web login, load server, DSId, recovery after 1005/1012/1001"
+
+policy:
+  allow_implicit_invocation: true

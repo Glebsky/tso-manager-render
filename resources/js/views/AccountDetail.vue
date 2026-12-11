@@ -182,7 +182,7 @@
 
                 <!-- Buildings Grid -->
                 <div v-if="filteredBuildings.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                    <div v-for="b in filteredBuildings" :key="b.buildingGrid" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between">
+                    <div v-for="(b, bIdx) in filteredBuildings" :key="filteredBuildingKeys[bIdx]" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300 flex flex-col justify-between">
                         <div class="flex items-start gap-2.5 sm:gap-3">
                             <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-dark-900/50 border border-white/5">
                                 <img v-if="getBuildingIcon(b)" :src="getBuildingIcon(b)" :alt="getBuildingName(b)" width="32" height="32" class="w-7 h-7 sm:w-8 sm:h-8 object-contain" @error="handleBuildingIconError($event, b)">
@@ -195,6 +195,7 @@
                                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                                     <span class="text-[10px] text-white/30 font-mono shrink-0">{{ t('account.grid_number', { id: b.buildingGrid }) }}</span>
                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 whitespace-nowrap shrink-0">{{ t('account.lvl_short') }} {{ b.upgradeLevel || 1 }}</span>
+                                    <span v-if="isNewBuilding(b)" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 whitespace-nowrap shrink-0" :title="t('account.building_new_hint', { id: b.buildingName_string })">{{ t('account.building_new') }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-col items-end gap-2 flex-shrink-0">
@@ -335,36 +336,46 @@
             <div v-if="activeTab === 'buffs'">
                 <!-- Star Menu Buffs -->
                 <div class="mb-6 sm:mb-8">
-                    <h3 class="text-xs sm:text-sm font-semibold text-white/50 uppercase tracking-wider mb-3 sm:mb-4 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        {{ t('account.star_menu') }}
-                    </h3>
-                    <div v-if="availableBuffs.length > 0" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-                        <div v-for="(b, idx) in availableBuffs" :key="idx" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+                        <h3 class="text-xs sm:text-sm font-semibold text-white/50 uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                            {{ t('account.star_menu') }}
+                        </h3>
+                        <div class="relative w-full sm:w-80">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                                <svg class="w-4 h-4 text-white/30" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                </svg>
+                            </div>
+                            <input v-model="buffSearch" type="text" :placeholder="t('account.search_buffs')" :aria-label="t('account.search_buffs')" class="glass-input w-full pl-11 text-xs sm:text-sm">
+                        </div>
+                    </div>
+                    <div v-if="filteredBuffs.length > 0" class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                        <div v-for="entry in filteredBuffs" :key="entry.key" class="glass-card p-3.5 sm:p-4 hover:border-white/20 hover:scale-[1.02] transition-all duration-300">
                             <div class="flex items-start gap-2.5 sm:gap-3">
                                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                                    <img :src="getBuffIcon(b)" :alt="getStarBuffName(b)" width="28" height="28" class="w-6 h-6 sm:w-7 sm:h-7 object-contain" @error="handleBuffIconError($event, b)">
+                                    <img :src="getBuffIcon(entry.buff)" :alt="getStarBuffName(entry.buff)" width="28" height="28" class="w-6 h-6 sm:w-7 sm:h-7 object-contain" @error="handleBuffIconError($event, entry.buff)">
                                     <span class="text-xl" style="display: none;">
-                                        {{ b.buffName_string === 'AddResource' ? '📥' : b.buffName_string === 'Adventure' ? '🗺️' : b.buffName_string === 'BuildBuilding' ? '🏗️' : '✨' }}
+                                        {{ entry.buff.buffName_string === 'AddResource' ? '📥' : entry.buff.buffName_string === 'Adventure' ? '🗺️' : entry.buff.buffName_string === 'BuildBuilding' ? '🏗️' : '✨' }}
                                     </span>
                                 </div>
                                 <div class="flex-1 min-w-0">
-                                    <p class="text-xs sm:text-sm font-medium text-white/80 wrap-anywhere leading-snug" :title="getStarBuffName(b)">
-                                        {{ getStarBuffName(b) }}
+                                    <p class="text-xs sm:text-sm font-medium text-white/80 wrap-anywhere leading-snug" :title="getStarBuffName(entry.buff)">
+                                        {{ getStarBuffName(entry.buff) }}
                                     </p>
-                                    <p class="text-[10px] text-white/30">ID: {{ b.uniqueId1 || 'N/A' }}</p>
+                                    <p class="text-[10px] text-white/30">ID: {{ entry.buff.uniqueId1 || 'N/A' }}</p>
                                 </div>
                                 <div class="text-right flex-shrink-0">
                                     <span class="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap"
-                                          :class="b.buffName_string === 'AddResource' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'">
-                                        {{ b.buffName_string === 'AddResource' ? '+' + formatNumber(b.amount) : 'x' + b.amount }}
+                                          :class="entry.buff.buffName_string === 'AddResource' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'">
+                                        {{ entry.buff.buffName_string === 'AddResource' ? '+' + formatNumber(entry.buff.amount) : 'x' + entry.buff.amount }}
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div v-else class="text-center py-6 glass-card border-dashed">
-                        <p class="text-white/30 text-sm">{{ t('account.no_star_buffs') }}</p>
+                        <p class="text-white/30 text-sm">{{ buffSearch.trim() ? t('account.no_buffs') : t('account.no_star_buffs') }}</p>
                     </div>
                 </div>
             </div>
@@ -795,7 +806,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { accountsApi } from '../services/api/accounts';
 import { showToast } from '../toast';
 import { t, gameAny, gameAnyLookup } from '../lang';
-import { humanizeGameId, resourceName, buildingName } from '../lang/gameNames';
+import { humanizeGameId, resourceName, buildingName, isKnownBuilding } from '../lang/gameNames';
+import { buildingKeys } from '../utils/buildingKeys';
 import { getGameImageUrl, handleGameImageError } from '../services/gameImageService';
 import Spinner from '../components/Spinner.vue';
 
@@ -887,6 +899,7 @@ const account = ref(null);
         const buildingModeFilter = ref('all');
         const specialistSearch = ref('');
         const specialistFilter = ref('All');
+        const buffSearch = ref('');
 
         const tabs = computed(() => [
             { id: 'buildings', label: t('account.tab.buildings'), icon: BuildingIcon, count: parsedBuildings.value.length },
@@ -1136,11 +1149,12 @@ const account = ref(null);
                 buildings = buildings.filter(b => b.buildingMode === 28 && b.isBought !== true);
             }
 
-            if (buildingSearch.value) {
-                const search = buildingSearch.value.toLowerCase();
+            const buildingSearchQuery = buildingSearch.value.trim().toLowerCase();
+            if (buildingSearchQuery) {
                 buildings = buildings.filter(b => {
-                    const name = (b.buildingName_string || b.buildingName || '').toLowerCase();
-                    return name.includes(search);
+                    const rawName = (b.buildingName_string || b.buildingName || '').toLowerCase();
+                    const displayName = getBuildingName(b).toLowerCase();
+                    return rawName.includes(buildingSearchQuery) || displayName.includes(buildingSearchQuery);
                 });
             }
 
@@ -1236,6 +1250,30 @@ const account = ref(null);
             return name.replace(/(?<!^)(?=[A-Z])/g, ' ').replace(/_/g, ' ');
         };
 
+        const indexedBuffs = computed(() => availableBuffs.value.map((buff, index) => ({
+            buff,
+            key: `${buff.uniqueId1 ?? 'u'}-${buff.uniqueId2 ?? 'u'}-${buff.buffName_string ?? ''}-${buff.resourceName_string ?? ''}-${index}`,
+        })));
+
+        const filteredBuffs = computed(() => {
+            const search = buffSearch.value.trim().toLowerCase();
+            if (!search) return indexedBuffs.value;
+
+            return indexedBuffs.value.filter(({ buff }) => {
+                const displayName = getStarBuffName(buff).toLowerCase();
+                const rawBuffName = String(buff?.buffName_string || buff?.name || '').toLowerCase();
+                const rawResourceName = String(buff?.resourceName_string || '').toLowerCase();
+                const displayResourceName = buff?.resourceName_string
+                    ? resourceDisplayName(buff.resourceName_string).toLowerCase()
+                    : '';
+
+                return displayName.includes(search)
+                    || rawBuffName.includes(search)
+                    || rawResourceName.includes(search)
+                    || displayResourceName.includes(search);
+            });
+        });
+
         const getBuffImageName = (buff) => {
             const name = buff?.buffName_string || buff?.name || '';
             let imageName = name.trim().toLowerCase().replace(/\s+/g, '_').replace(/[\'"]/g, '');
@@ -1256,6 +1294,8 @@ const account = ref(null);
         };
 
         const getBuildingName = (b) => buildingName(b.buildingName_string || b.buildingName || 'Building');
+const filteredBuildingKeys = computed(() => buildingKeys(filteredBuildings.value));
+const isNewBuilding = (b) => !isKnownBuilding(b.buildingName_string || b.buildingName || '');
 
         const getBuildingImageName = (building) => {
             const name = building?.buildingName_string || building?.buildingName || '';

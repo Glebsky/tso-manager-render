@@ -1,0 +1,6 @@
+interface:
+  display_name: "TSO Game Reference"
+  short_description: "Look up game classes, command and error codes, entity names in the decompiled client and loca files"
+
+policy:
+  allow_implicit_invocation: true

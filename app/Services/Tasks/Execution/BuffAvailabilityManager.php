@@ -6,6 +6,7 @@ namespace App\Services\Tasks\Execution;
 
 use App\Exceptions\BuffUnavailableException;
 use App\Exceptions\GameServerErrorException;
+use App\Exceptions\HomeZoneNotReadyException;
 use App\Exceptions\SessionBusyException;
 use App\Exceptions\SessionExpiredException;
 use App\Models\Account;
@@ -15,8 +16,8 @@ use Illuminate\Support\Facades\Log;
 
 class BuffAvailabilityManager
 {
-    /** Session errors are recovered by the caller's GameSessionGuard, never swallowed here. */
-    private const array SESSION_ERROR_CODES = [1005, 1012];
+    /** Session and zone-init errors are recovered by the caller's GameSessionGuard, never swallowed here. */
+    private const array SESSION_ERROR_CODES = [1001, 1005, 1012];
 
     /** Name fields of a star-menu stack read by findAndDeduct() and isNameMatch(). */
     private const array STATE_BUFF_NAME_KEYS = ['buffName_string', 'name_string', 'buff_raw_name', 'name', 'resourceName_string'];
@@ -33,6 +34,9 @@ class BuffAvailabilityManager
      * @param  array<string, mixed>  $payload
      *
      * @throws BuffUnavailableException
+     * @throws GameServerErrorException
+     * @throws SessionBusyException
+     * @throws SessionExpiredException
      */
     public function checkAndAcquire(Account $account, array $payload): BuffAcquisitionResult
     {
@@ -328,6 +332,10 @@ class BuffAvailabilityManager
 
     /**
      * @return list<array<string, mixed>>|null
+     *
+     * @throws GameServerErrorException
+     * @throws SessionBusyException
+     * @throws SessionExpiredException
      */
     private function refreshZoneFromServer(Account $account): ?array
     {
@@ -337,9 +345,8 @@ class BuffAvailabilityManager
             $buffs = $zoneData['availableBuffs'] ?? $zoneData['buffs'] ?? [];
 
             return is_array($buffs) ? array_values($buffs) : [];
-        } catch (SessionBusyException|SessionExpiredException $e) {
-            // Session problems belong to the action's GameSessionGuard; a
-            // swallowed 1012 here used to be reported as "buff unavailable".
+        } catch (SessionBusyException|SessionExpiredException|HomeZoneNotReadyException $e) {
+            // Session and readiness problems belong to the caller/guard; do not falsely mark buffs depleted.
             throw $e;
         } catch (GameServerErrorException $e) {
             if (in_array((int) $e->getCode(), self::SESSION_ERROR_CODES, true)) {

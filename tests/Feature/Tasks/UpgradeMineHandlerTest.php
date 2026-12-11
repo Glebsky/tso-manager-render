@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Tasks;
 
+use App\Exceptions\ActionOutcomeException;
 use App\Exceptions\InvalidTaskTypeException;
 use App\Exceptions\TaskExecutionException;
 use App\Models\Account;
@@ -284,6 +285,37 @@ final class UpgradeMineHandlerTest extends TestCase
         $handler = new UpgradeMineHandler($mockZones, $policy, $mockGateway, $mockParser);
 
         $this->expectException(TaskExecutionException::class);
+        $handler->handle($this->account, ['grid' => 6431]);
+    }
+
+    public function test_it_throws_action_outcome_exception_when_post_send_response_is_unparseable(): void
+    {
+        /** @var ZoneSnapshotProviderInterface&MockInterface $mockZones */
+        $mockZones = Mockery::mock(ZoneSnapshotProviderInterface::class);
+        $mockZones->expects('forAccount')
+            ->with($this->account)
+            ->andReturn(new ZoneSnapshot(
+                depositsByGrid: [],
+                buildingsByGrid: [6431 => new BuildingSnapshot(grid: 6431, name: 'IronMine', upgradeLevel: 3, isProductionActive: true, upgradeInProgress: false)],
+                buildQueue: new BuildQueueSnapshot(used: 1, total: 3),
+            ));
+
+        /** @var MineCommandGatewayInterface&MockInterface $mockGateway */
+        $mockGateway = Mockery::mock(MineCommandGatewayInterface::class);
+        $mockGateway->expects('upgradeMine')
+            ->with($this->account, 6431)
+            ->andReturn('corrupt_amf');
+
+        /** @var ZoneParserService&MockInterface $mockParser */
+        $mockParser = Mockery::mock(ZoneParserService::class);
+        $mockParser->expects('parse')
+            ->with('corrupt_amf')
+            ->andThrow(new \RuntimeException('parse_zone crashed'));
+
+        $policy = $this->app->make(MineUpgradePolicy::class);
+        $handler = new UpgradeMineHandler($mockZones, $policy, $mockGateway, $mockParser);
+
+        $this->expectException(ActionOutcomeException::class);
         $handler->handle($this->account, ['grid' => 6431]);
     }
 }

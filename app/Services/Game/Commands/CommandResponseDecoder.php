@@ -24,4 +24,31 @@ final readonly class CommandResponseDecoder
             return null;
         }
     }
+
+    /**
+     * Decode an action response errorCode without masking parse failures as 0.
+     * Rejects explicit `server_response_confirmed === false` while allowing
+     * simplified test doubles that omit the key.
+     */
+    public function decodedErrorCode(string $raw): ?int
+    {
+        try {
+            $data = $this->parser->parse($raw);
+            if (array_key_exists('server_response_confirmed', $data) && $data['server_response_confirmed'] !== true) {
+                return null;
+            }
+
+            $rawCode = $data['errorCode'] ?? null;
+            if (is_int($rawCode)) {
+                return $rawCode;
+            }
+            if (is_string($rawCode) && ctype_digit($rawCode)) {
+                return (int) $rawCode;
+            }
+
+            return null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
 }

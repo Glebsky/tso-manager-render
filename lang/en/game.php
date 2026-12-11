@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 /*
  * DO NOT EDIT. Generated game translation catalog.
- * Source: localization_oasis_en.xml
+ * Source: en-uk.xml
  * Locale: en
- * Regenerate: php artisan tso:lang:import /path/to/localization_oasis_en.xml --locale=en
+ * Regenerate: php artisan tso:lang:import /path/to/en-uk.xml --locale=en
  */
 
 return [
@@ -333,6 +333,9 @@ return [
         'GunpowderLosses' => 'Complete "Gunpowder" while losing less than 500 recruits',
         'GunpowderSoldierCrossbowmanonly' => 'Complete "Gunpowder" with soldiers and crossbowmen only.',
         'GunpowderVeryFast' => 'Complete "Gunpowder" in less than 10 hours',
+        'HW2017plus_DestroyCrypts01' => 'Destroy 20 crypts on your home island.',
+        'HW2017plus_DestroyCrypts02' => 'Destroy 60 crypts on your home island.',
+        'HW2017plus_DestroyCrypts03' => 'Destroy 120 crypts on your home island.',
         'HWEvent_2015_CollectPumpkins_1' => 'Click on 10 pumpkin collectibles.',
         'HWEvent_2015_CollectPumpkins_2' => 'Click on 50 pumpkin collectibles.',
         'HWEvent_2015_CollectPumpkins_3' => 'Click on 100 pumpkin collectibles.',
@@ -394,6 +397,7 @@ return [
         'HWEvent_2017plus_Trick_2' => 'Trick your friends 50 times.',
         'HWEvent_2017plus_Trick_3' => 'Trick your friends 100 times.',
         'HWEvent_2025_CollectPages' => 'Collect all of the Witchy Grimoire Pages listed below',
+        'Harbour_2026_Emigrate' => 'Let 10,000 settlers emigrate via the harbor.',
         'HardwoodProd' => 'Have a hardwood planks production output of at least 1000 units per 12h',
         'HaveAFriend' => 'Add your first friend to your friend list',
         'HaveActiveGuild' => 'Be in a guild that has more than 10 active members',
@@ -508,6 +512,10 @@ return [
         'SecludedExperimentsVeryFast' => 'Complete "Secluded Experiments" in less than 10 hours',
         'SellGoods_1' => 'Sell 1,000 goods through trade',
         'SellGoods_2' => 'Sell 100,000 goods through trade',
+        'Send1000GroupsOfSpecialists' => 'Send groups of explorers on searches 1,000 times.',
+        'Send100GroupsOfSpecialists' => 'Send groups of explorers on searches 100 times.',
+        'Send10GroupsOfSpecialists' => 'Send groups of explorers on searches 10 times.',
+        'SendGroupOf20Specialists' => 'Send a group containing 20 explorers on a search.',
         'Soccer_2016_Champion' => 'Become the Settlers Football Champion by winning all tournament matches.',
         'Soccer_2016_ClickCollectibles_1' => 'Click on 200 football-related collectibles.',
         'Soccer_2016_ClickCollectibles_2' => 'Click on 500 football-related collectibles.',
@@ -1076,6 +1084,9 @@ return [
         'GunpowderLosses' => 'Just a Spark',
         'GunpowderSoldierCrossbowmanonly' => 'Sitting on a Powder Keg',
         'GunpowderVeryFast' => 'Havoc',
+        'HW2017plus_DestroyCrypts01' => 'Restless Graves',
+        'HW2017plus_DestroyCrypts02' => 'No Rest for the Wicked',
+        'HW2017plus_DestroyCrypts03' => 'Rest in Pieces',
         'HWEvent_2015_CollectPumpkins_1' => 'Ooh, pumpkins!',
         'HWEvent_2015_CollectPumpkins_2' => 'Pumpkin Tracker',
         'HWEvent_2015_CollectPumpkins_3' => 'Pumpking',
@@ -1138,6 +1149,7 @@ return [
         'HWEvent_2017plus_Trick_3' => 'Legendary Prankster',
         'HWEvent_2025_CollectPages' => 'Collect them all',
         'HWEvent_2025_WitchCovenUpgrade' => 'Thick spell book',
+        'HWEvent_2026_WitchCovenUpgrade' => 'Witch, Please!',
         'HalloweenEvent' => 'Halloween Events',
         'HalloweenEvent2015' => 'Halloween 2015',
         'HalloweenEvent2016' => 'Halloween 2016',
@@ -1152,6 +1164,7 @@ return [
         'HalloweenEvent2025' => 'Halloween 2025',
         'HalloweenEvent2026' => 'Halloween 2026',
         'HalloweenEvent2027' => 'Halloween 2027',
+        'Harbour_2026_Emigrate' => 'Across the Sea',
         'HardwoodProd' => 'Master Carpenter',
         'HaveAFriend' => 'You Are Not Alone',
         'HaveActiveGuild' => 'The Crew',
@@ -1289,6 +1302,10 @@ return [
         'SecludedExperimentsVeryFast' => 'Catalyst',
         'SellGoods_1' => 'Salesman',
         'SellGoods_2' => 'Exporter',
+        'Send1000GroupsOfSpecialists' => 'Master of Coordination',
+        'Send100GroupsOfSpecialists' => 'Travelling Company',
+        'Send10GroupsOfSpecialists' => 'Search Party',
+        'SendGroupOf20Specialists' => 'Full House',
         'Skills' => 'Skills',
         'SoccerEvent' => 'Football Events',
         'SoccerEvent2016' => 'Championship 2016',
@@ -3444,6 +3461,7 @@ You can choose to leave this adventure, and will receive all the rewards you\'ve
         'BigBrotherServiceUnavailable' => 'The requested service is unavailable at the moment. Please try again later.',
         'BlackMarketAuctionBidWithGems' => 'You are about to spend gems. Continue?',
         'BuyCollectibleComponents' => 'Do you really want to pay the amount of gems noted and instantly complete the collection?',
+        'BuyGroupConfirmation' => 'Do you really want to create the group?',
         'BuyPermColonySlot' => 'Do you want to unlock this permanent colony slot?
 You will be able to add an extra claimed colony to your list.',
         'BuyTempColonySlot' => 'Do you want to unlock this temporary colony slot?
@@ -3543,6 +3561,8 @@ You won\'t receive any refunds.',
 It will be transferred to your Star Menu.',
         'ConfirmTeardownBuffZoneBuffs_OutdoorCanteen' => 'Are you sure you want to demolish this Outdoor Canteen?
 It’ll be transferred to your Star Menu.',
+        'ConfirmTeardownBuffZoneBuffs_QuestionableLab' => 'Do you really want to tear down the Laboratory of Questionable Experiments? All upgrades will be lost.
+It will be transferred to your Star Menu.',
         'ConfirmTeardownBuffZoneBuffs_Snowglobe' => 'Are you sure you want to demolish this giant snow globe?
 
 It will lose all upgrade levels, and will be transferred to the Star Menu.',
@@ -3609,6 +3629,8 @@ You won\'t receive any refunds.',
 The building will be transferred to your Star Menu.',
         'ConfirmTeardownBuff_PrintPress' => 'Are you sure you want to demolish this Print Press Workshop? You will lose any upgrades.
 The building will be transferred to your Star Menu.',
+        'ConfirmTeardownBuff_QuestionableLab' => 'Do you really want to tear down the Laboratory of Questionable Experiments? All upgrades will be lost.
+It will be transferred to your Star Menu.',
         'ConfirmTeardownBuff_SiegeWorkshop' => 'Are you sure you want to demolish this Siege Workshop?
 It’ll be transferred to your Star Menu.',
         'ConfirmTeardownBuff_StoneDepot' => 'Are you sure you want to demolish this stone depot?
@@ -3715,6 +3737,7 @@ This will not affect the production in progress.',
         'ReturnToStar' => 'Do you really want to take down this garrison and return the general to your star menu? All units will be unassigned.',
         'RevealCollectiblesBuff' => 'Would you like to use the reveal buff now? (this will highlight all the collectibles still on this map for 5 minutes)',
         'RevealCollectiblesBuffNotExpired' => 'A reveal buff is already active. All collectibles present on this map are already highlighted.',
+        'SendExplorerConfirmation' => 'Do you really want to send this explorer? Sending this explorer alone will prevent you from sending the whole group.',
         'SendMailBlocked' => 'This player has blocked you. They can\'t receive messages from you.',
         'ServerClientVersionMismatch' => 'Please delete your browser cache and try to log in again.',
         'ServerFull' => 'This Server has reached its max. player capacity. Please try again later.',
@@ -3739,11 +3762,13 @@ This task may take several minutes.',
         'WitchCovenFamineMSG' => 'Famine!',
         'ZoneShutdownAnnouncement' => 'Your zone will be shut down soon.',
         'ZoneTimedBuff' => 'Do you want to apply "{0}" to this zone?',
-        'ZoneTimedBuffCannotReplace' => 'A similar buff is already active on your friend\'s zone.',
+        'ZoneTimedBuffCannotReplace' => 'A similar buff is already active on this zone.',
+        'ZoneTimedBuffCannotReplaceSelf' => 'This buff is already active on this zone.',
         'ZoneTimedBuffExtend' => '"{0}" is already active on this zone.
 Do you want to replace it with a new application?',
         'ZoneTimedBuffReplace' => 'Do you want to apply "{0}" to this zone?
 It will replace "{1}".',
+        'ZoneUnavailable' => 'This island can\'t be visited right now. Please try again later.',
     ],
     'ALT' => [
         'AbandonIsland' => 'Abandon Colony',
@@ -3759,6 +3784,7 @@ It will replace "{1}".',
         'BigBrotherServiceUnavailable' => 'Big Brother service unavailable',
         'BlackMarketAuctionBidWithGems' => 'Warning!',
         'BuyCollectibleComponents' => 'Buy Components',
+        'BuyGroupConfirmation' => 'Create Group',
         'BuyPermColonySlot' => 'Unlock a new permanent slot',
         'BuyTempColonySlot' => 'Unlock a new temporary slot',
         'CannotAffordSendTrade' => 'Trade failed',
@@ -3833,6 +3859,7 @@ It will replace "{1}".',
         'ConfirmTeardown_Ostereierbaum' => 'Tear down Easter Egg Tree?',
         'ConfirmTeardown_OutdoorCanteen' => 'Tearing down this building will return it to the Star Menu, but you\'ll lose all its upgrades.',
         'ConfirmTeardown_PrintPress' => 'Tear down Print Press Workshop?',
+        'ConfirmTeardown_QuestionableLab' => 'Tear down Laboratory of Questionable Experiments',
         'ConfirmTeardown_SiegeWorkshop' => 'Tearing down this building will return it to the Star Menu, but you\'ll lose all its upgrades.',
         'ConfirmTeardown_Snowglobe' => 'Tear down giant snow globe?',
         'ConfirmTeardown_StoneDepot' => 'Tear down stone depot?',
@@ -3901,6 +3928,7 @@ It will replace "{1}".',
         'ReturnToStar' => 'Return general to star menu?',
         'RevealCollectiblesBuff' => 'Revealing collectibles',
         'RevealCollectiblesBuffNotExpired' => 'Collectibles already revealed',
+        'SendExplorerConfirmation' => 'Send Explorer',
         'SendMailBlocked' => 'Blocked',
         'ServerClientVersionMismatch' => 'Client outdated',
         'ServerFull' => 'Server is full',
@@ -3921,6 +3949,7 @@ It will replace "{1}".',
         'ZoneShutdownAnnouncement' => 'Zone shutdown',
         'ZoneTimedBuff' => 'Confirm buff',
         'ZoneTimedBuffCannotPlace' => 'Buff could not be applied',
+        'ZoneUnavailable' => 'Island unavailable',
     ],
     'BUI' => [
         '10thAnniv_Cake_WildlifeCamp' => 'Mysteriously Misty Camp',
@@ -4496,6 +4525,7 @@ It will replace "{1}".',
         'HalloweenGeneralGarrison' => 'Garrison',
         'HarborTowerWarehouse' => 'Harbour Tower',
         'Harbour' => 'Harbor',
+        'HarbourAid' => 'Bell Buoy',
         'HauntedMansion_pop' => 'Haunted Mansion',
         'HeartTree' => 'Heart Tree',
         'Hidden_way' => 'Hidden Path',
@@ -4709,6 +4739,7 @@ It will replace "{1}".',
         'ProvisionHouse2' => 'Rarity Provision House',
         'PumpkinFieldDeco' => 'Decorative Pumpkin Cemetery',
         'PumpkinMansion' => 'Pumpkin Mansion',
+        'QuestionableLab' => 'Laboratory of Questionable Experiments',
         'RabbitBreeding' => 'Rabbit Retreat',
         'RabbitsFarmField' => 'Rabbits Wheat Field',
         'RaiderStash' => 'Raider\'s Stash',
@@ -5787,6 +5818,7 @@ Effect: Use on the mayor\'s house to get {0} {1,RES}',
 Effect: Use on the mayor\'s house to get {0} {1,RES}',
         'AddResource_ConvertPopulationToCoin' => 'A few settlers emigrate to Tavos, and you gain coins.',
         'AddResource_ConvertPopulationToCoin2' => 'A few settlers emigrate to Tavos, and you gain coins.',
+        'AddResource_ConvertPopulationToCoin3' => 'Let a few settlers emigrate to gain coins.',
         'AddResource_ConvertPresentsToCoins' => 'The old present collection takes every present you did not like and gives you some coins instead.
 
 Effect: Use on the mayor\'s house to get {0} {1,RES}',
@@ -5912,8 +5944,8 @@ Note: The buff only applies to adventures started while the buff is active. Once
         'AdventureSeasonCultist_DescItem_2' => 'Witch Of The Swamp, The Dark Priests, Old Friends, The Dark Brotherhood, The Dragon\'s Roost, Of Songs and Curses.',
         'AdventureSeasonCultist_Description' => 'Cultists have gathered all around the world - and they\'re planning something!',
         'AdventureSeasonCultist_Title' => 'Cultist Adventure Season',
-        'AdventureSeasonMercenary_DescItem_1' => '+100% experience, resources, refills and Adventure Relics from adventures with mercenaries as enemies: Stealing From The Rich, Traitors, Gunpowder, The Black Knights, Desperate Rich, Sir Robin\'s Revenge',
-        'AdventureSeasonMercenary_DescItem_2' => 'NEW: Complete mercenary themed adventures to earn Adventure Relics and unlock seasonal rewards. New exclusive adventures grant additional Adventure Relics.',
+        'AdventureSeasonMercenary_DescItem_1' => '+100% Experience, Resources, Refills, and increased Metallurgy Knowledge buffs drops from adventures with mercenaries as enemies.',
+        'AdventureSeasonMercenary_DescItem_2' => 'Stealing From The Rich, Traitors, Gunpowder, The Black Knights, Desperate Rich, Sir Robin\'s Revenge',
         'AdventureSeasonMercenary_Description' => 'Mercenaries are terrorizing several towns. We should act!',
         'AdventureSeasonMercenary_Title' => 'Mercenary Adventure Season',
         'AdventureSeasonMini_DescItem_1' => '+100% experience, resources and refills from mini missions.',
@@ -5965,6 +5997,7 @@ Note: The buff only works for adventures started while the buff is active.
 Once activated, the buff will remain active on the adventure even if the initial buff on your home zone is not active anymore.',
         'AdventureZoneTravelBoost_DoggyBag' => 'Zone Effect: Reduces travel time for Generals by 20% on Home Island and Adventure Island.
 Duration: 2h',
+        'AlchemicalGeologist' => 'A curious geologist who combines his knowledge of geology with the art of alchemy.',
         'AllOreTreasureEvent_DescItem_1' => 'Explorers find twice as much ore and saltpeter on treasure searches as usual!',
         'AllOreTreasureEvent_DescItem_2' => 'The chance of finding these resources in the first place is not affected.',
         'AllOreTreasureEvent_Description' => 'That\'s weird! Your miners uncovered some old mine shafts full of ready-mined chunks of various ores. They look unstable, so send your explorers in before they collapse!',
@@ -6050,11 +6083,11 @@ Effect Target: Quests (Excluding Adventures)',
 20 residences: Increases production speed by 25%
 25 residences: Increases production speed by 50%
 Duration: 12 hours
-Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
+Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Laboratory of Questionable Experiments, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
         'AreaBuffIceSkatingLakeLvl2' => 'Increases production speed by 25%
-Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
+Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Laboratory of Questionable Experiments, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
         'AreaBuffIceSkatingLakeLvl3' => 'Increases production speed by 50%
-Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
+Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Laboratory of Questionable Experiments, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
         'AreaBuffLoveGardenLvl1' => 'Effect: Buffs residencies, triggering different effects based on the number of residencies buffed
 
 15 residencies: "Heart Lockets Level 1" population zone buff, increases population replenishment rate by 200%
@@ -6556,9 +6589,9 @@ He prefers the aid of a small group of reliable horsemen to get the job done. Af
         'BronzeMineEndless' => 'Produces an endless amount of copper ore.',
         'BronzeMine_Mini' => 'A tribute to all copper mine workers.',
         'BronzeOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'BronzeOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working copper.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'BronzeOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'BronzeSmelter' => 'Produces bronze.',
         'BronzeWeaponsmith' => 'Produces bronze swords.',
         'BuffAd_BarredGate' => 'Magic wasn\'t the castle\'s only defense. You\'ll need a Battering Ram to force your way inside.',
@@ -7002,6 +7035,14 @@ Reusable: No',
 Target: 2x2 land based Storehouses
 Duration: 5 days
 Reusable: No',
+        'ChangeSkin_Halloween2026_Harbour_long' => 'Effect: Changes appearance to "Lost Souls"
+Target: Harbor
+Duration: 15 days
+Reusable: No',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Effect: Changes appearance to "Lost Souls"
+Target: Harbor
+Duration: Permanent
+Reusable: Can be removed and reapplied at any time',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_long' => 'Effect: Changes appearance to "Frozen Over"
 Target: Improved Floating Residence
 Duration: 15 days
@@ -7545,6 +7586,7 @@ Target: Residences',
         'EffectBuffTentDecoration' => 'A tacky bust for decorating Captain Graham\'s tent.
 
 Use them on the mayor\'s house, when requested, to progress through the quest "The Larsian Silk Cat".',
+        'EffectBuffTradeGifts' => 'Never Arrive Empty-Handed.',
         'EffectBuffTreasureFleetReportHigh' => 'Information regarding the time and date a treasure frigate will dock at Puerto Sombrío. Use on the adventure island to engage the ship.
 
 This is a venture buff that\'s only usable in a certain venture. It will be deleted when the venture is no longer active.',
@@ -8360,9 +8402,9 @@ Has the capacity to store 18,000 resources.',
         'GoldMine' => 'Produces gold ore.',
         'GoldMineEndless' => 'Produces an endless amount of gold ore.',
         'GoldOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'GoldOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working gold.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'GoldOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'GoldOreTreasureEvent_DescItem_1' => 'Explorers find twice as much gold ore on treasure searches as usual!',
         'GoldOreTreasureEvent_DescItem_2' => 'Tip: You can find gold ore on treasure searches (long, very long).',
         'GoldOreTreasureEvent_DescItem_3' => 'The chance of finding gold ore in the first place is not affected.',
@@ -8517,11 +8559,14 @@ Duration: 2 hours',
         'HappyHour_Title' => 'Happy Hour',
         'HarborTowerWarehouse' => 'All goods are stored, delivered, and taken from here.',
         'Harbour' => 'A building allowing your settlers to emigrate to the Tavos archipelago.',
+        'HarbourAid' => 'A decoration building that increases the harbor\'s production speed.',
         'HarbourMiniEvent_DescItem_1' => 'Get the harbor quest chain from the shop.',
         'HarbourMiniEvent_DescItem_2' => 'Acquire the new building during the quest chain.',
         'HarbourMiniEvent_DescItem_3' => 'While the event is running, explorers and geologists work 20% faster!',
         'HarbourMiniEvent_Description' => 'The long awaited building finally gets into reach - a harbor for the settlers!',
         'HarbourMiniEvent_Title' => 'Harbour Event',
+        'HarbourUpgrade_UpgradeLvl3' => 'Harbor upgrade
+Unlocks harbor level 3',
         'HardCurrencyAppliedFirstTimeBody' => 'Your purchased gems were credited to your account.',
         'HardCurrencyAppliedSecondTimeBody' => 'Due to a problem during saving, some of your purchased items have been removed from your map.
 Your spent gems have been credited back to your account.',
@@ -8571,6 +8616,7 @@ Can store 3x as many goods as the standard storehouse.',
         'IncreaseMaxBuildingCount3' => 'Use on the mayor\'s house and increase the maximum building limit by 3.',
         'IncreaseMaxBuildingCount5' => 'Use on the mayor\'s house and increase the maximum building limit by 5.',
         'IncreaseMaxBuildingCount_EpicRaid' => 'Use on the mayor\'s house and increase the maximum building limit by 5.',
+        'IncreaseSpecialistGroupSize' => 'Apply this buff to the tavern to allow 5 more explorers to join a group.',
         'InflatableResidence' => 'A residence with walls made of cloth filled with air. Pretty portable, but you need a good set of lungs to set it up.',
         'InflatableStorehouse' => 'A storehouse with walls so bouncy, even if you drop something, it won\'t break - it\'ll just bounce right back up into your hands.',
         'InnerFort_leader' => 'The fortifications look impressive - for a bandit camp, at least.',
@@ -8586,9 +8632,9 @@ Do you want to join it?',
         'IronMineEndless' => 'Produces an endless amount of iron ore.',
         'IronMine_Mini' => 'A tribute to honor the infamous Iron Mine!',
         'IronOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'IronOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working iron.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'IronOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'IronOreTreasureEvent_DescItem_1' => 'Explorers find twice as much iron ore on treasure searches as usual!',
         'IronOreTreasureEvent_DescItem_2' => 'Tip: You can find iron ore on medium treasure and rarity searches.',
         'IronOreTreasureEvent_DescItem_3' => 'The chance of finding iron ore in the first place is not affected.',
@@ -8636,9 +8682,9 @@ Target: Adventure zones',
         'LazaretRecoverGeneral3' => 'Instantly makes one general recover.',
         'LegalInfo' => 'Hello, Settlers player. 
 You need to accept to our legal terms in order to continue.',
-        'LetterLong' => 'Complete this text to generate one of the following quest buffs: Compass, Mysterious Anonymous Threat, Book of Characters
-Level: 53+
-Solving these quests rewards you with: Experience Points, Gems and a chance for Recipe: Manuscript (1x)',
+        'LetterLong' => 'Complete this text to generate one of the following quest buffs: Compass, Mysterious Anonymous Threat, Book of Characters, The Merchant´s Final Voyage
+Level: 53
+Solving these quests rewards you with: Experience Points, Gems, Star Coins and a chance for Recipe: Manuscript (1x) and Recipe: Travel Souvenirs (1x)',
         'LetterLongPart' => 'Needed for completion of a long letter compilation.',
         'LetterNormal' => 'Complete this text to generate one of the following quest buffs:
 "Bart, the Barterer" Leaflet, A Love Letter in a Bottle, A Vigilante\'s Insignia
@@ -8685,6 +8731,7 @@ Duration: 2 hours',
         'LevelNewUpgradeSnowglobe' => 'Increases the potency of the buff',
         'LevelNewUpgradeStarfallAirship' => 'Unlocks new reward researches, and expands Star Shard storage',
         'LevelNewUpgradeStoneDepot' => 'Unlocks an additional buff',
+        'LevelNewUpgradeTavern' => 'Allows you to manage explorer groups.',
         'LevelNewUpgradeToyFactory' => 'Unlocks an additional buff.',
         'LevelNewUpgradeWarehouse' => 'Increases storage capacity.',
         'LevelNewUpgradeWeddingChapel' => 'Unlocks a new Wedding Story',
@@ -8750,6 +8797,7 @@ Duration: 7 days (10.5 days on friend/guild member)',
         'Loottable_GhostLanternMysteryBox' => 'Open the box and get a bounty from your friendly ghost companions, with the amount depending on how many Ghost Lanterns you\'ve placed on your island at the moment of receipt.',
         'Loottable_GiftChristmasTreeMysteryBox' => 'Open the box and get one or more of many different gifts, depending on how many Gift Christmas Trees have been placed on the island at the moment of receipt.',
         'Loottable_GrimoirePages_MysteryBox' => 'An ancient notebook that might contain useful knowledge.',
+        'Loottable_Halloween2026_GhostShipChest' => 'A mysterious chest recovered from a ghost ship.',
         'Loottable_HalloweenMysteryBox' => 'A box containing various adventures like "The Nords" or "Island of the Pirates", epic raids like the "The Heroic Little Tailor" or even co-operative ones like "Tomb Raiders".',
         'Loottable_ImprovedBuildingBox' => 'This intricate box contains random improved buildings. Open it to receive one of the following:
 1x Improved Floating Residence
@@ -8781,6 +8829,10 @@ Duration: 7 days (10.5 days on friend/guild member)',
         'Loottable_RewardBoxManuscriptRecipe' => 'Chance for one of the following rewards:
 50 Gems
 Recipe: Manuscript',
+        'Loottable_RewardBoxMineralCache' => 'Contains a random mineral deposit refill.',
+        'Loottable_RewardBoxTravelSouvenirsRecipe' => 'Chance for one of the following rewards:
+50 Star Coins
+Recipe: Travel Souvenirs',
         'Loottable_SmallDefBuild' => 'Contains a minimum of 2 random strongholds. Has an additional chance of getting a random third fortified camp (lvl 2).',
         'Loottable_Starfall_MysteryBox1' => 'A cache that contains resources and knowledge gathered by studying Star Shards.
 
@@ -9133,6 +9185,7 @@ Important Note:
         'NewUpgradeSiegeWorkshop' => 'Unlocks an additional buff.',
         'NewUpgradeStarfallAirship' => 'Unlocks new reward research, and expands Star Shard storage',
         'NewUpgradeStoneDepot' => 'Unlocks an additional buff',
+        'NewUpgradeTavern' => 'Unlocks the ability to send explorers out in groups.',
         'NewUpgradeToyFactory' => 'Unlocks an additional buff.',
         'NewUpgradeWarehouse' => 'Increases storage capacity by {0}.',
         'NewUpgradeWeddingChapel' => 'Unlocks a new Wedding Story',
@@ -9283,9 +9336,9 @@ Lasts for 48h.',
         'PirateResidence' => 'Increases the population limit.
 +50 Population. Upgrades will increase the population limit further',
         'PlatinumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'PlatinumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working platinum.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'PlatinumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'PlatinumOreTreasureEvent_DescItem_1' => 'Explorers find twice as much platinum ore on prolonged treasure searches as usual!',
         'PlatinumOreTreasureEvent_DescItem_2' => 'The chance of finding platinum ore in the first place is not affected.',
         'PlatinumOreTreasureEvent_Description' => 'Your explorers had a great idea: scavenging the sites of past battles for broken pieces of platinum weapons to melt down. Make the most of it before others catch on!',
@@ -9984,7 +10037,8 @@ Duration: 40 min. (60 min. on friends/guild members)',
         'ProvisionerBuffLvl_ChristmasStollen' => 'Created with the finest ingredients, this delicacy boost the morale of the settlers and thereby reduces the production time in provision and rarity provision houses by factor 8.
 Target: friend
 Duration: 4 hours',
-        'ProvisionerBuffTravelDocuments' => 'Meant for frequent travelers, these help make taking a vacation smoother.',
+        'ProvisionerBuffTravelDocuments' => 'Meant for frequent travellers, these help make every vacation smoother. Increases harbor production speed by 100% for 24 hours.',
+        'ProvisionerBuffTravelDocuments2' => 'For journeys that simply cannot wait, these orders keep the harbor running at full speed. Increases harbor production speed by 200% for 48 hours.',
         'ProvisionerBuffZoneLvl1' => 'Host a tasty feast for your provisioner, letting them work faster.
 
 Zone Effect: +100% production speed
@@ -10002,6 +10056,7 @@ Duration: 8 hours',
         'QuestStart_ANewStone' => 'Look at this beautiful stone. It shines so bright, and has such a beautiful colour. But does it have any value? You\'ll never know if you don\'t ask!
 
 Effect: Starts the quest "A New Gemstone"',
+        'QuestStart_OpeningNewSeaRoutes' => 'A questline to expand the harbor and establish new routes to distant lands.',
         'QuestStart_OreRefinery' => 'An epic quest to uncover the secrets of metalworking from distant civilizations.',
         'QuestStart_SavetheDeers' => 'Did you noticed your deer population\'s been shrinking? This little tool might help you find the source.
 
@@ -10010,6 +10065,8 @@ Effect: Starts the quest "Save the Deers"',
 
 Effect: Starts the quest "The Larsian Silk Cat"
 This quest is based on the story "Die larsianische Seidenkatze" by contest winner Julie3!',
+        'QuestStart_TheMerchantsLastVoyage' => 'An old merchant\'s journal filled with notes from distant lands.
+One final voyage remains to be retraced.',
         'QuestStart_UnlockStarfallShip' => 'Launches the Forerunner, our latest and greatest experimental research vessel.',
         'QuestStart_WeddingStory1' => 'Starts Quest: Wedding Story: A man\'s best friend?',
         'QuestStart_WeddingStory2' => 'Starts Quest: Wedding Story: The Entitled Bride',
@@ -10019,6 +10076,15 @@ This quest is based on the story "Die larsianische Seidenkatze" by contest winne
 Effect: Starts the Quest "The Wolf Puppy"',
         'QuestXPConversionCompensationMailMailBody' => 'You\'ve reached the current level cap. From now on, quests and adventures will grant you star coins instead of XP.
 The star coins attached reflect the total XP you\'ve obtained from quests after reaching level 75.',
+        'QuestionableLab' => 'A peculiar laboratory where questionable experiments produce powerful alchemical effects.',
+        'QuestionableLabBuff1_1' => 'Reduces the production time of Stone, Marble, Copper Ore, Iron Ore, Coal, Gold Ore, Granite, Titanium Ore and Saltpetre by 10%.
+Lasts for 12 hours.',
+        'QuestionableLabBuff1_2' => 'Reduces the production time of Stone, Marble, Copper Ore, Iron Ore, Coal, Gold Ore, Granite, Titanium Ore and Saltpetre by 15%.
+Lasts for 12 hours.',
+        'QuestionableLabBuff1_3' => 'Reduces the production time of Stone, Marble, Copper Ore, Iron Ore, Coal, Gold Ore, Granite, Titanium Ore and Saltpetre by 20%.
+Lasts for 12 hours.',
+        'QuestionableLabBuff2' => 'The first time a Stone, Marble, Copper Ore, Iron Ore, Coal, Gold Ore, Granite, Titanium Ore or Saltpetre deposit is depleted, you receive a Mineral Cache containing a random deposit refill. Each resource type can trigger this effect once.
+Lasts for 12 hours.',
         'RabbitBreeding' => 'There are lots of happy rabbits in the rabbit retreat. The food is so excellent, our sweet rabbits produce magic beans out of it!',
         'RabbitsFarmField' => 'Can be harvested for wheat.
 Contains 6,000 wheat.',
@@ -10349,6 +10415,7 @@ Every further Footie Field reduces the cooldown to trigger the effect.',
         'Spa' => 'Relaxes your settlers, and recruits population.',
         'SpecialState' => 'Loss calculation is not possible.',
         'SpecialWarehouse' => 'A special storehouse for the additional islands.',
+        'SpecialistGroup' => 'This group has {0} member(s).',
         'SpecialistTaskDurationEvent_DescItem_1' => '+20% speed for all explorer tasks',
         'SpecialistTaskDurationEvent_DescItem_2' => '+20% speed for all geologist tasks',
         'SpecialistTaskDurationEvent_Description' => 'Something strange has happened, and suddenly, all your explorers and geologists have become much more motivated, and are completing their tasks even faster.',
@@ -10581,7 +10648,7 @@ Zone Effect: +700% Output
 Target: Weaponsmith (Bronze, Iron, Steel, Damascene, Platinum), Epic Weaponsmith (Bronze, Iron, Steel, Damascene, Platinum), Maker (Bow, Longbow, Crossbow, Arquebuse), Cannon Forge, Foundry, Stable (Normal, Elite, Epic)
 Duration: 60 Minutes',
         'TaskBuilding' => 'This building provides weekly tasks in three different categories.',
-        'Tavern' => 'Can recruit specialists.',
+        'Tavern' => 'Allows you to recruit specialists and manage explorer groups.',
         'TheBlackKnightsOnline_DescItem_1' => 'Witness the improved value of adventures by avoiding all other content.',
         'TheBlackKnightsOnline_DescItem_2' => 'Acquire all the rewards without any of the hassle with our new "leeching" feature',
         'TheBlackKnightsOnline_DescItem_3' => 'Enjoy the upgraded colour palette with 255 beautiful shades of black.',
@@ -10621,9 +10688,9 @@ Completing this campaign rewards you with: Experience Points, Epic Forge (1x), b
         'TitaniumMine' => 'Produces titanium ore.',
         'TitaniumMine_Mini' => 'This tribute honors all the stout titanium miners. Raise your pickaxe in celebration of this valuable resource.',
         'TitaniumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'TitaniumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working titanium.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'TitaniumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'TitaniumOreTreasureEvent_DescItem_1' => 'Explorers find twice as much titanium ore on treasure searches as usual!',
         'TitaniumOreTreasureEvent_DescItem_2' => 'Tip: You can find titanium ore on treasure searches (long, very long).',
         'TitaniumOreTreasureEvent_DescItem_3' => 'The chance of finding titanium ore in the first place is not affected.',
@@ -10750,6 +10817,7 @@ The Dragon\'s Roost, Valuable Intel, Of Songs and Curses
 Level: 28+
 Solving these ventures rewards you with: Experience Points, Industrial Copper Mine or Industrial Iron Mine',
         'TravelGuideRoughPart' => 'Needed for completion of a rough travel guide compilation.',
+        'TravelSouvenirs' => 'Sends settlers on a long journey to bring back souvenirs from distant lands.',
         'TreasureLootBeanAColadaMailBody' => 'Your Skillful Explorer has found the following:',
         'TreasureLootMailBody' => 'Your Explorer has found a treasure:',
         'TreasureLootSkilledMailBody' => 'Your Explorer has found a treasure.
@@ -11026,6 +11094,11 @@ A grown-up bear will make short work of you if you\'re not careful.',
         'WitchCovenAid' => 'The old ladies from the new "bakery" are setting up these things everywhere. Apparently it’s to promote their business, or something...',
         'WitchCovenBloodlustAdventure' => 'Your forces deal 30% more damage, but they have 25% less health, and your enemies deal 15% more damage.
 Duration: 1 hour.',
+        'WitchCovenForbiddenStrengthAdventure' => 'A dark ritual increases the health and damage of all generals and melee units (defensive units, cavalry and knights) by 20%, their accuracy by 5% and grants them splash damage for 1 hour.
+Afterwards, your entire army will suffer from Spreading Infection for 4 hours.',
+        'WitchCovenInfectionAdventure' => 'Sets the health of all your units and generals to 1 for 4 hours. Defeated generals take 4 additional hours to recover naturally.',
+        'WitchCovenUpgrade_Upgrade3' => 'Grimoire of Blackest Magic
+Unlocks Witch Coven level 4 upgrade',
         'WitchTower' => 'The tower of the dark witches.',
         'WitchTower_Deco' => 'Increases the population limit.
 +100 Population. Upgrades will increase the population limit further.',
@@ -11107,6 +11180,8 @@ Duration: 60 Minutes',
         'addresource_oilfromfish' => 'Combines oil and fish to make more oil',
         'addresource_oilfromgold' => 'Combines oil and gold to make more oil',
         'addresource_oilfrommagicbeanstalk' => 'Combines oil and magic beanstalks to make more oil',
+        'alchemicalgeology' => 'Searches at 50% task speed, but has a chance to obtain additional gold ore through transmutation upon finding other metal deposits.
+Found metal deposits can be mined three times as fast. Does not stack with the skills Quality Copper Mineshafts and Quality Gold Mineshafts.',
         'allSpecialistTaskSpeedUp' => 'All specialists execute most of their tasks {0}% faster for a short duration.',
         'ancient_tomb' => 'A place where great evil was contained, in the times of old.',
         'animalbuff_ghosts' => 'Zone Effect: Replaces wild animals with ghosts
@@ -12484,13 +12559,14 @@ Watch out for enemies with the flanking ability though! They will ignore this ru
 5. Armored marksman
 6. Mounted marksman
 7. Besieger',
-        'Help_window_taverne_01' => 'In the tavern you can hire specialists. 
+        'Help_window_taverne_01' => 'In the tavern you can hire specialists and manage explorer groups.
 1. The icons of the specialists
 2. The names of the specialists
-3. The cost per specialist (which increases after every purchase)
-4. The button for buying the specialists
-Tip 1: The merchant has specific additional specialists which are not available in the tavern.
-Tip 2: You can have multiple specialists.',
+3. The cost per specialist (the cost increases after every purchase)
+4. The button to buy the specialists
+Tip 1: At the merchant you can find additional specialists that are not available in the tavern.
+Tip 2: Upgrade the tavern to create and manage explorer groups.
+Tip 3: At the merchant you can permanently increase the maximum size of all your explorer groups.',
         'Help_window_toolbox_01' => '1. To access the toolbox, just click on the building menu on the bottom left of the screen.
 2. On the far right on the building menu you will find the toolbox. Click on the toolbox icon to open the toolbox menu.
 3. Build street: build streets between your buildings for no cost (decorative purpose only).
@@ -12700,6 +12776,7 @@ If you need to resupply your generals with more units from your home island, you
         'AddFriends' => 'Add a friend...',
         'AddProdLoottable_Starfall_MysteryBox1' => 'Complete the quest "Safekeeping"',
         'AddProdLoottable_Starfall_MysteryBox1B' => 'Last minute Forerunner launch adjustments',
+        'AddRecipe_AddResourceTravelSouvenirs' => 'Travel Souvenirs',
         'AddRecipe_AdventureZoneTravelBoostHigh' => 'Recipe: Detailed Star Chart',
         'AddRecipe_AdventureZoneTravelBoostMedium' => 'Recipe: Normal Star Chart',
         'AddRecipe_Loottable_Starfall_MysteryBox1b' => 'Last minute Forerunner launch adjustments',
@@ -12718,6 +12795,7 @@ If you need to resupply your generals with more units from your home island, you
         'AddResource_ConvertPaperToMapparts' => 'Magic Ink',
         'AddResource_ConvertPopulationToCoin' => 'Emigration Offer',
         'AddResource_ConvertPopulationToCoin2' => 'Speedy Emigration Offer',
+        'AddResource_ConvertPopulationToCoin3' => 'First-Class Emigration Offer',
         'AddResource_CrystalShardfromGraniteOilseedBeer' => 'Arcane Crystallization',
         'AddResource_GroutfromMarbleGraniteBeer' => 'Witches\' Grout',
         'AddResource_StarfallGas1' => 'Forerunner Gas',
@@ -13028,6 +13106,7 @@ A one-time fee is required to participate in these auctions.',
         'BuffGroup89' => 'Starfall Equipment',
         'BuffGroup9' => 'The Grain Conflict',
         'BuffGroup90' => 'Star Shard Research',
+        'BuffGroup98' => 'The Merchant\'s Final Voyage',
         'BuffGroupFood' => 'Food Buffs',
         'BuffGroupInstant' => 'Event',
         'BuffGroupMilitary' => 'Military Buffs',
@@ -13062,6 +13141,7 @@ Gain more building licences by freeing sectors in your home zone or buy them in 
         'BuyCollectibleComponentsPrice' => 'Buy the remaining items 
 and instantly complete for:',
         'BuyGemsInGiftWindow' => 'Buy gems for your account.',
+        'BuyGroupSlot' => 'Buy Group Slot',
         'BuyMethod1' => 'Pay in resources',
         'BuyMethod2' => 'Pay in gems',
         'BuySpecialist' => 'Buy {0,SPE}',
@@ -13184,6 +13264,8 @@ and instantly complete for:',
         'ChangeSkin_FlowerBlossomsResidence_green_temp' => '5 Day Skin: Residences (Flower Blossoms Residence, Green)',
         'ChangeSkin_FlowerBlossomsStorehouse_blue_temp' => '5 Day Skin: Storehouses (Flower Blossoms Storehouse, Blue)',
         'ChangeSkin_FlowerBlossomsStorehouse_green_temp' => '5 Day Skin: Storehouses (Flower Blossoms Storehouse, Green)',
+        'ChangeSkin_Halloween2026_Harbour_long' => '15-Day Skin: Harbor (Lost Souls)',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Skin: Harbor (Lost Souls)',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => '15 Day Skin: Store Houses (Haunted Spider Warehouse)',
         'ChangeSkin_InflatableResidence_blue_temp' => '5 Day Skin: Residences (Inflatable Residence, Blue)',
         'ChangeSkin_InflatableResidence_red_temp' => '5 Day Skin: Residences (Inflatable Residence, Red)',
@@ -13322,6 +13404,7 @@ Duration: 60 Minutes',
         'Decline' => 'Decline',
         'Deer_Cave' => 'Deer Cave',
         'Deer_Unit' => 'Deer',
+        'DefaultSpecialistGroupName' => 'Group {0}',
         'DefenseModeCamp' => 'Defensive camps',
         'DefenseModeCampL1' => 'Camps',
         'DefenseModeCampL2' => 'Fortified Camps',
@@ -13372,6 +13455,7 @@ Nothing to refill.',
         'EasterEggHuntMailSubject' => 'Easter Eggs gifted',
         'EcoResourceHeader' => '{0} {1}',
         'EconomyCalculationType' => 'Hours',
+        'EditGroup' => 'Edit Group',
         'Effect' => 'Buff Effect',
         'EffectBuffCatChow' => 'Cat Chow',
         'EffectBuffFlowerBouquet' => 'Flower Bouquet',
@@ -13379,6 +13463,7 @@ Nothing to refill.',
         'EffectBuffScratchingPost' => 'Scratching Post',
         'EffectBuffSweetTreat' => 'Mr. Croix Sant\'s Ultimate Treat',
         'EffectBuffTentDecoration' => 'Marble Bust',
+        'EffectBuffTradeGifts' => 'Trade Gifts',
         'EffectBuffTreasureFleetReportHigh' => 'Treasure Fleet Report',
         'EffectBuffTreasureFleetReportLow' => 'Treasure Fleet Report',
         'EffectBuff_BuffFX_Fireworks' => 'Festival Fireworks',
@@ -13674,6 +13759,7 @@ Note that expedition suppliers and quartermasters that can\'t attack camps don\'
         'Grandmother_Hut' => 'Grandma\'s Hut',
         'Grandmother_Hut2' => 'Grandma\'s Hut',
         'GrilledSteakBuffRecipe' => 'Recipe: Grilled Steak',
+        'GroupExplorers' => 'Group Explorers',
         'GroutFactory' => 'Grout Factory',
         'GroutFactory_Mini' => 'Grout Tribute',
         'Guild' => 'Guild',
@@ -13799,6 +13885,7 @@ Note that expedition suppliers and quartermasters that can\'t attack camps don\'
         'HalfDay' => '12 hours',
         'HalfTheTime' => 'Accelerate the process. Halve the time!',
         'HalveTimeCost' => 'Halve the time for:',
+        'HarbourUpgrade_UpgradeLvl3' => 'Harbor upgrade',
         'HardCurrencyAppliedSubject' => 'Gems received',
         'HardCurrencyRemovedSubject' => 'Gems Removed',
         'Help' => 'Help',
@@ -13819,6 +13906,7 @@ Note that expedition suppliers and quartermasters that can\'t attack camps don\'
         'InStorage' => 'In Storage: {0}',
         'Inbox' => 'Inbox',
         'IncomePerHour' => '/ {0}h',
+        'IncreaseSpecialistGroupSize' => 'Increase explorer group size by 5',
         'InflatableResidence' => 'Inflatable Residence',
         'InflatableStorehouse' => 'Inflatable Storehouse',
         'InputResourceMissing' => 'Missing: {0,RES}',
@@ -13879,6 +13967,8 @@ You\'ve gained a level!',
         'LoginQueueInit' => 'Initialising login queue',
         'LoginQueuePosition' => 'Login queue: {0} of {1}',
         'LoginQueueRemainingTime' => 'RT: {0}',
+        'LoginServiceBusy' => 'The server is currently busy. Your login will be retried automatically.',
+        'LoginServiceMaintenance' => 'The server is currently under maintenance. You will be logged in automatically as soon as it is available again.',
         'Logout' => 'Logout',
         'LongboatStorehouse' => 'Longboat Storehouse',
         'Loottable_Christmas_Bench_MysteryBox_b' => 'Big Christmas Bench Incredibly-Konvenient-Easy-Assembly Kit',
@@ -13905,9 +13995,13 @@ You\'ve gained a level!',
         'Loottable_CostumeTimeMysteryBox' => 'Costume Time!',
         'Loottable_GhostLanternMysteryBox' => 'Ghost Box',
         'Loottable_GrimoirePages_MysteryBox' => 'Weathered Notebook',
+        'Loottable_Halloween2026_GhostShipChest' => 'Ghost Ship\'s Chest',
+        'Loottable_Harbour_TravelSouvenirs' => 'Travel Souvenirs',
         'Loottable_ProspectorMysteryBox1' => 'Prospected Stones',
         'Loottable_ProspectorMysteryBox2' => 'Prospected Marble',
         'Loottable_ProspectorMysteryBox3' => 'Prospected Granite',
+        'Loottable_RewardBoxMineralCache' => 'Mineral Cache',
+        'Loottable_RewardBoxTravelSouvenirsRecipe' => 'Reward Box',
         'Loottable_Starfall_MysteryBox1' => 'Basic Compendium of Starfall Phenomenon Discoveries',
         'Loottable_Starfall_MysteryBox1B' => 'Basic Compendium of Starfall Phenomenon Breakthroughs',
         'Loottable_Starfall_MysteryBox2' => 'Advanced Compendium of Starfall Phenomenon Discoveries',
@@ -13919,6 +14013,7 @@ You\'ve gained a level!',
         'Loottable_Starfall_MysteryBoxFruitTree' => 'Crystal Fruit Basket',
         'Loottable_Starfall_MysteryBoxHardRock' => 'Crate of Hard Rock Debris',
         'Loottable_Starfall_MysteryBoxRadiator' => 'Crate of Spire Fragments',
+        'Loottable_TravelSouvenirs' => 'Travel Souvenirs',
         'Loottable_UnityMysteryBox' => 'Wondrous Togetherness Chest of Wonderful Wonders',
         'Loottable_ValentineCardBox' => 'Valentine\'s Card Box',
         'Loottable_WeddingStory' => 'A Wedding Story',
@@ -13926,6 +14021,7 @@ You\'ve gained a level!',
         'Loottable_WitchCovenAchievement2_MysteryBox' => 'Chest of Ghostly Military',
         'Loottable_XmasDecorationMysteryBox' => 'Mystery Christmas Decoration Box',
         'Loottable_XmasSock_MysteryBox' => 'Grandma\'s Hand-Knitted Christmas Sock',
+        'Loottable_mineralcache' => 'Mineral Cache',
         'Lot' => 'Lot',
         'LoveGardenQuests' => 'Love Garden',
         'MailContextMenu' => 'Context Menu',
@@ -13967,6 +14063,7 @@ You\'ve gained a level!',
 Mail can\'t be sent.',
         'MaxPlanningPathsReached' => 'Maximum amount of concurrent ghost garrisons reached',
         'MaxSkillPoints' => 'Maximum permitted number of books in tree!',
+        'MemberOfTheGroup' => 'Member of Group {0}',
         'Military' => 'Military units:',
         'MilitaryHelp' => 'Military',
         'MilitaryPopulation' => 'Military units:',
@@ -13978,6 +14075,7 @@ Mail can\'t be sent.',
         'MissingWorkyardSettler' => 'This building contains no settlers. They are either on their way or none are available.',
         'Missing_Resources' => 'Missing resources',
         'Mission' => 'Details',
+        'MoreErrors' => 'and {0} more',
         'MountainClanColossus' => 'Mountain Clan Colossus',
         'Move' => 'Move',
         'MoveBuilding' => 'Move Building',
@@ -14218,6 +14316,7 @@ The Premium time will be added to your remaining Premium days.',
         'ProvisionerBuffLvlGuildFestGrounds2' => 'Cheer harder!',
         'ProvisionerBuffLvl_ChristmasStollen' => 'Christmas Stollen',
         'ProvisionerBuffTravelDocuments' => 'Express Travel Documents',
+        'ProvisionerBuffTravelDocuments2' => 'Priority Sailing Orders',
         'ProvisionerBuffZoneLvl1' => 'Provisioner Banquet',
         'ProvisionerBuffZoneLvl2' => 'Spring Festival',
         'PvP' => 'Discovered Colonies',
@@ -14245,15 +14344,21 @@ PvP XP needed for next level: {1}',
         'QuestLootMailSubject' => 'Quest reward',
         'QuestNew' => 'New quest',
         'QuestStart_ANewStone' => 'Shiny Gemstone',
+        'QuestStart_OpeningNewSeaRoutes' => 'Quest: Opening New Sea Routes',
         'QuestStart_OreRefinery' => 'Quest: Exotic Metallurgy',
         'QuestStart_SavetheDeers' => 'Deer Tracker',
         'QuestStart_SilkCat' => 'Elaborate Cat Collar',
+        'QuestStart_TheMerchantsLastVoyage' => 'The Merchant\'s Old Diary',
         'QuestStart_UnlockStarfallShip' => 'The Forerunner',
         'QuestStart_WeddingStory1' => 'Wedding Story: A man\'s best friend?',
         'QuestStart_WeddingStory2' => 'Wedding Story: The Entitled Bride',
         'QuestStart_WeddingStory3' => 'Wedding Story: The Overzealous Florist',
         'QuestStart_WolfPuppy' => 'Lost Puppy',
         'QuestXPConversionCompensationMailMailSubject' => 'Star Coin package equivalent to the XP reward from completed quests.',
+        'QuestionableLabBuff1_1' => 'Catalytic Infusion',
+        'QuestionableLabBuff1_2' => 'Catalytic Infusion',
+        'QuestionableLabBuff1_3' => 'Catalytic Infusion',
+        'QuestionableLabBuff2' => 'Hidden Veins',
         'Quests' => 'Quests',
         'QuestsEmpty' => 'No active quests',
         'Rankings' => 'Rankings',
@@ -14283,6 +14388,7 @@ PvP XP needed for next level: {1}',
         'RareBuffGroup60' => 'Valentine\'s Event',
         'RareBuffGroup66' => 'Operation Holiday Cheer',
         'RareBuffGroup70' => 'Twin Town',
+        'RareBuffGroup98' => 'The Merchant\'s Final Voyage',
         'RarityAreaSmelterBuff' => 'Smelter Calendar',
         'ReachPvPLevelToUnlock' => 'Reach PvP level {0} to unlock rewards',
         'RebuildLevelOneGroup' => 'Rebuild all at level one',
@@ -14296,6 +14402,7 @@ PvP XP needed for next level: {1}',
         'RecruitingBuffZoneLvl1' => 'Recruitment Guide',
         'RecruitingBuffZoneLvl2' => 'Barracks Celebration',
         'RecruitingBuffZoneLvl3' => 'Easter Egg Roll',
+        'Recruitment' => 'Recruitment',
         'RefillGroup' => 'Refill all',
         'RefundHalf' => '50% refund',
         'RefundPremium' => 'Full refund',
@@ -14305,6 +14412,8 @@ PvP XP needed for next level: {1}',
         'RemoveFriend' => 'Remove friend',
         'RemoveProductionChain' => 'Clear current production',
         'Repair' => 'Repair this building',
+        'RepeatMission' => 'Repeat Search: {0}',
+        'RepeatMissionNone' => 'Repeat Search',
         'ReplayBattle' => 'Replay',
         'Reply' => 'Reply',
         'ReplyAll' => 'Reply to all',
@@ -14333,6 +14442,7 @@ PvP XP needed for next level: {1}',
         'Search' => 'Search',
         'Select' => 'Select',
         'SelectDeselect' => 'Select/Deselect All Mail',
+        'SelectMysteryBoxAmount' => 'Select how many you would like to open.',
         'SelectResourceAmount' => 'Please select the amount of resources you want to apply.',
         'SelectResourceAmountTitle' => 'Selection',
         'SelectSomeUnits' => 'Select Units',
@@ -14426,6 +14536,9 @@ half of the invested books.',
         'SootyGeologist' => 'Sooty Geologist',
         'Specialbuildings' => 'Special buildings',
         'SpecialistAndTroopsReturnToGarrison' => 'Returning to the garrison',
+        'SpecialistGroupHasNoLastTask' => 'Repeat Search: unavailable until this group has been sent on its first search.',
+        'SpecialistGroupHasNoSpecialists' => 'This group has no explorers. Assign explorers at the tavern first.',
+        'SpecialistGroupLimitExceeded' => 'You have exceeded the group limit ({0}/{1}).',
         'SpecialistItemSelectionPanel' => 'Select a Manoeuvre',
         'SpecialistSkills' => 'Skills:',
         'SpecialistTask0' => 'Searching for {0,RES} deposit',
@@ -14559,6 +14672,7 @@ Shows the number of expedition medipacks that have already been used on this map
         'TaskFinished' => 'Task finished',
         'TaskRecovery' => 'Recovery: {0}',
         'Tasks' => 'Tasks',
+        'TavernSpecialistGroupsQuestUnlock' => 'Unlock Quest "The Tavern’s New Calling"',
         'TempBuildSlot' => 'Buy a build slot to temporarily extend your building queue.',
         'TheSmuggler' => 'The Smuggler',
         'Theme_Apocalypse' => 'Apocalypse',
@@ -14668,6 +14782,8 @@ direct trade is not possible.',
         'TransferResource' => 'Transfer Resources',
         'Transportduration' => 'Transport duration',
         'TravelGuide' => 'Travel Guides',
+        'TravelSouvenirs' => 'Travel Souvenirs',
+        'TravelSouvenirsAddResourceRecipe' => 'Travel Souvenirs',
         'TravelToAdventure' => 'To the Adventure',
         'TravelToHomezone' => 'Send Home',
         'TreasureLootBeanAColadaMailSubject' => 'Your Skillful Explorer has returned from the Rarity Search',
@@ -14822,6 +14938,7 @@ But beware: Once a unit has been lost, it cannot be replaced.',
         'WinterGarden' => 'Winter Garden',
         'WitchCovenAid' => 'Witches\' Effigy',
         'WitchCovenBloodlustAdventure' => 'Dark Ritual: Warmongery',
+        'WitchCovenForbiddenStrengthAdventure' => 'Dark Ritual: Forbidden Strength',
         'WitchCovenGrimoirePage1' => 'Witchy Grimoire Page I',
         'WitchCovenGrimoirePage10' => 'Witchy Grimoire Page X',
         'WitchCovenGrimoirePage11' => 'Witchy Grimoire Page XI',
@@ -14842,6 +14959,8 @@ But beware: Once a unit has been lost, it cannot be replaced.',
         'WitchCovenGrimoirePage7' => 'Witchy Grimoire Page VII',
         'WitchCovenGrimoirePage8' => 'Witchy Grimoire Page VIII',
         'WitchCovenGrimoirePage9' => 'Witchy Grimoire Page IX',
+        'WitchCovenInfectionAdventure' => 'Dark Curse: Spreading Infection',
+        'WitchCovenUpgrade_Upgrade3' => 'Grimoire of Blackest Magic',
         'WithdrawResource' => 'Withdraw Resources',
         'Wolf_Cave_leader' => 'The Wolf\'s Cave',
         'Worker' => 'Worker',
@@ -14884,6 +15003,7 @@ XP needed for next level: {1}',
         'addresource_oilfrommagicbeanstalk' => 'More oil from oil and magic beanstalks',
         'adventurezonetravelboost_doggybag' => 'Doggy Bag',
         'advrecurring' => '• Refunded when failed or canceled',
+        'alchemicalgeology' => 'Transmutation',
         'allSpecialistTaskSpeedUp' => 'Speed Bonus',
         'amount' => 'Amount',
         'animalbuff_ghosts' => 'Ouija Board',
@@ -15188,8 +15308,10 @@ XP needed for next level: {1}',
         'BeginnerShopEvent2_started' => 'Beginner Offers',
         'BeginnerShopEvent_started' => 'Beginner Offers',
         'BlackMarketAuctionAvailable' => 'Shady Dealings',
+        'BlackMarketAuctionBidFailure' => 'Shady Dealings',
         'BlackMarketAuctionHallUnlocked' => 'Shady Dealings',
         'BlackMarketAuctionHighestBidder' => 'Shady Dealings',
+        'BlackMarketAuctionNotActive' => 'Shady Dealings',
         'BlackMarketAuctionOutbid' => 'Shady Dealings',
         'BlackMarketAuctionWon' => 'Shady Dealings',
         'BrazierLit' => 'Brazier Lit',
@@ -15280,7 +15402,7 @@ XP needed for next level: {1}',
         'ExplorerFoundMapFragment' => 'Map fragments found',
         'ExplorerFoundTreasure' => 'Explorer finished',
         'ExplorerStarted' => 'Explorer started',
-        'ExplorerStartedFindAdventureZone' => 'Find adventure zone',
+        'ExplorerStartedFindAdventureZone' => 'Find Adventure',
         'ExplorerStartedFindExpeditionZone' => 'Go on expedition',
         'ExplorerStartedFindTreasure' => 'Explorer started',
         'ExplorerWeek' => 'Enhanced explorers',
@@ -15340,6 +15462,8 @@ XP needed for next level: {1}',
         'GolemNoHeartsLeft_EventMonster_Watch_Tower_Stage3_blue' => 'All builders have been equipped with construction kits. This construction stage can be completed whenever you wish.',
         'GolemNoHeartsLeft_EventMonster_Watch_Tower_Stage4_blue' => 'All builders have been equipped with construction kits. This construction stage can be completed whenever you wish.',
         'GraniteTreasureEvent_started' => 'Treasure Boost',
+        'GroupExplorerStartedFindAdventureZone' => 'Find Adventure',
+        'GroupExplorerStartedFindTreasure' => 'Search started',
         'GroutTreasureEvent_started' => 'Treasure Boost',
         'GuildChangesSaved' => 'Guild changes saved',
         'GuildDisbandDisabeldTooltip' => 'Disband Guild',
@@ -15365,6 +15489,7 @@ XP needed for next level: {1}',
         'IceSkatingLakeBuff' => 'Ice skating begins...',
         'IncreasedMaxBuildings' => 'Building licences received',
         'IncreasedPermanentBuildSlots' => 'New permanent building queue slot received.',
+        'IncreasedSpecialistGroupSize' => 'Group size increased',
         'InstantCostDiscount_started' => 'Instant Finish Discount',
         'IronOreTreasureEvent_started' => 'Treasure Boost',
         'KrampusPitBonusTTL' => 'Krampus is happy!',
@@ -15493,6 +15618,7 @@ XP needed for next level: {1}',
         'Soccer2018plus_Content_Started' => 'Football event',
         'Soccer2018plus_Shop_Started' => 'Football event',
         'SomethingCameThrough' => 'Something Came Through!',
+        'SpecialistGroupReady' => 'Group finished',
         'SpecialistTaskDurationEvent_started' => 'Specialist Event Started',
         'SpecialistWeek_started' => 'Specialist bonus active',
         'StarCoinsPickedUpFromAdventure' => 'Bounty Hunter',
@@ -15602,6 +15728,7 @@ XP needed for next level: {1}',
         'spyglassDelivered' => 'Spyglass delivered',
         'stageDelivered' => 'Stage delivered',
         'tentDecorationDelivered' => 'Marble bust delivered',
+        'tradeGiftsGifted' => 'Trade Gifts Exchanged',
         'weddingCakeDelivered' => 'Cake!',
     ],
     'MES' => [
@@ -15667,8 +15794,10 @@ XP needed for next level: {1}',
         'BeginnerShopEvent2_started' => 'The merchant is selling discounted blueprints and other valuable items.',
         'BeginnerShopEvent_started' => 'The merchant is selling discounted lower level resource bundles and buffs.',
         'BlackMarketAuctionAvailable' => 'A new auction has started. Check the Shady Dealings Hall!',
+        'BlackMarketAuctionBidFailure' => 'Your bid on the Shady Dealings auction was unsuccessful.',
         'BlackMarketAuctionHallUnlocked' => 'You unlocked the Shady Dealings Hall',
         'BlackMarketAuctionHighestBidder' => 'You\'re the highest bidder on the Shady Dealings Auction!',
+        'BlackMarketAuctionNotActive' => 'There is no Shady Dealings auction running.',
         'BlackMarketAuctionOutbid' => 'Someone outbid you on the Shady Dealings Auction!',
         'BlackMarketAuctionWon' => 'You won the Shady Dealings Auction! Check your mail to claim your reward.',
         'BrazierLit' => 'You revealed the path ahead.',
@@ -15849,6 +15978,17 @@ No unexplored sector is adjacent to one of yours, or a neutral sector.',
         'GhostsReleased' => 'You let the ghosts out of the haunted mansion for the day.',
         'GoldOreTreasureEvent_started' => 'Treasure searches yield twice as much gold ore!',
         'GraniteTreasureEvent_started' => 'Treasure searches yield twice as much granite!',
+        'GroupExplorerStartedFindAdventureZoneLong' => 'Your explorers started a long adventure search.',
+        'GroupExplorerStartedFindAdventureZoneMedium' => 'Your explorers started a medium adventure search.',
+        'GroupExplorerStartedFindAdventureZoneShort' => 'Your explorers started a short adventure search.',
+        'GroupExplorerStartedFindAdventureZoneVeryLong' => 'Your explorers started a very long adventure search.',
+        'GroupExplorerStartedFindTreasureBeanACollada' => 'Your explorers started a rarity search.',
+        'GroupExplorerStartedFindTreasureEvenLonger' => 'Your explorers started a very long treasure search.',
+        'GroupExplorerStartedFindTreasureLong' => 'Your explorers started a long treasure search.',
+        'GroupExplorerStartedFindTreasureMedium' => 'Your explorers started a medium treasure search.',
+        'GroupExplorerStartedFindTreasureProlonged' => 'Your explorers started a prolonged treasure search.',
+        'GroupExplorerStartedFindTreasureShort' => 'Your explorers started a short treasure search.',
+        'GroupExplorerStartedFindTreasureTravellingErudite' => 'Your explorers started an artefact search.',
         'GroutTreasureEvent_started' => 'Treasure searches yield twice as much grout!',
         'GuildChangesSaved' => 'Your guild setting changes have been saved successfully.',
         'GuildDisbanded' => 'You have successfully disbanded your guild.',
@@ -15870,6 +16010,7 @@ No unexplored sector is adjacent to one of yours, or a neutral sector.',
         'IceSkatingLakeBuff' => 'Winter Jolly is the air...',
         'IncreasedMaxBuildings' => 'You have received {0} more building licences.',
         'IncreasedPermanentBuildSlots' => 'You have received one additional building queue slot.',
+        'IncreasedSpecialistGroupSize' => 'You have increased the maximum size of your explorer groups.',
         'InstantCostDiscount_started' => 'Certain "Instant finish" prices are temporarily reduced!',
         'IronOreTreasureEvent_started' => 'Treasure searches yield twice as much iron ore!',
         'KrampusPitBonusMSG' => 'Krampus is happy alone with his pickaxe and gifts you Obsidian',
@@ -16033,6 +16174,7 @@ The buff will increase the productivity of your building.',
         'SomethingCameThrough4' => 'Annoying Loud Creatures',
         'SomethingCameThrough5' => 'Raging Storm',
         'SomethingCameThrough6' => 'Benevolent Fae Creatures',
+        'SpecialistGroupReady' => 'Your group of explorers completed: {0}',
         'SpecialistTaskDurationEvent_started' => 'An event providing temporary benefits for certain specialists has started.',
         'SpecialistWeek_started' => 'Your specialists will execute most of their actions faster than normal.',
         'StarCoinsPickedUpFromAdventure' => 'Your general collected a bounty of {0} star coins.',
@@ -16141,6 +16283,7 @@ Upgrade your storehouse to increase your storage.',
         'spyglassDelivered' => 'Spyglasses have been provided.',
         'stageDelivered' => 'The concert stage is ready for the show.',
         'tentDecorationDelivered' => 'You put the marble bust prominently in front of Sonya\'s tent.',
+        'tradeGiftsGifted' => 'Our hosts gladly accept the gifts. A fine way to honour a local tradition.',
         'weddingCakeDelivered' => 'You delivered the cake.',
     ],
     'NTL' => [
@@ -17309,6 +17452,20 @@ Hey, how\'s this for a suggestion. As you found the cat so quickly, I doubt our 
         'BuffQuestStrangeIdols_Sub4' => 'Our tradesmen definitely have some interest in the idol. However, due to its special nature, we can\'t just offer it to anyone. Fortunately, I got contacted by a potential buyer that\'s offering a nice price for it!',
         'BuffQuestTheJourney' => 'This should be enough. The exotic planks will make for a very robust mainframe that should endure the worst weather conditions while at sea. We\'re ready to go save the Tikki tribe!',
         'BuffQuestTheLittlePanda' => 'I just received the report confirming that the panda has made it home safely. I miss him already... Do you think we can have one of our own? I\'m kidding, of course!',
+        'BuffQuestTheMerchantsLastVoyage_Main' => 'What a journey!
+We\'ve retraced the merchant\'s final voyage and discovered the legacy he left behind in a distant land.
+Now that we\'ve learned how this tradition has lived on, perhaps it\'s time to bring it back home with us.',
+        'BuffQuestTheMerchantsLastVoyage_Sub1' => 'There we have it! Between our explorers\' findings and a great deal of page-turning, we\'ve managed to decipher the notes.
+They describe an old trade route the merchant intended to follow on his final voyage.',
+        'BuffQuestTheMerchantsLastVoyage_Sub2' => 'The old route still exists!
+Our journey has confirmed several landmarks from the journal, and the merchant\'s notes are becoming easier to follow.
+It seems he really did travel this way.',
+        'BuffQuestTheMerchantsLastVoyage_Sub3' => 'The provisions are loaded, the soldiers are ready and the purse is considerably lighter.
+In other words: we\'re perfectly prepared for a long journey.',
+        'BuffQuestTheMerchantsLastVoyage_Sub4' => 'The provisions are loaded, our escort is assembled and, judging by the soldiers\' mood, they seem quite satisfied with their pay.
+Everything is ready. It\'s time to set sail and follow the merchant\'s route into unknown waters.',
+        'BuffQuestTheMerchantsLastVoyage_Sub5' => 'Our gifts were very well received! In return, our hosts have shared their own collection of travel souvenirs with us.
+Among them, we discovered something remarkable: the old merchant\'s original notes on the tradition he started here. Perhaps we can continue it back home.',
         'BuffQuestThePandaCub' => 'It\'s working! He seems to be a lot calmer when you\'re feeding him. What a relief... I was worried he might not make it if he kept refusing to eat or drink!',
         'BuffQuestTikkiIsland' => '"Live and let live" is what my grandpa used to say. Those bandits will think twice before messing with a pacific civilization such as the Tikkis once again. The grateful Tikki people are chanting your name, and want to reward you with an important part of their culture. We should place it somewhere on our home island, so we always remember this day!',
         'BuffQuestTravelCage' => 'This cage will do nicely. It\'s so big, sturdy and comfortable that I\'m thinking of ordering one to live in myself! The ship has departed, and all going well, mother and son will be back together very soon.',
@@ -17410,6 +17567,35 @@ Oh, and a picture of a girl. I can just about make out what it says on the back.
         'BuiBonus_GiftChristmasTree_Timer_Loop' => 'The time has come to fetch your gift. Click on a Gift Christmas Tree and check your Star Menu afterwards!',
         'BuiBonus_GiftGhostShip_Start' => 'Thanks for visiting! I hope my crew hasn\'t scared you too much... Has that tress in your hair always been such a pale white? Ha-whooooo, I\'m just kidding.
 We\'ll return regularly, and we\'ll try to be on time every week. But you know, there\'s nothing like ghostly punctuality whooo-ho-hoo.',
+        'BuiBonus_Harbour_Upgrade_01_Hub' => 'The plans are drawn, the supplies are packed and plenty of settlers are eager to leave.
+It seems the unknown is considerably less frightening when someone has already packed lunch.',
+        'BuiBonus_Harbour_Upgrade_01_Sub1' => 'That was quite the gathering!
+We have maps, proposals and more ideas than we know what to do with. Someone even suggested building the ships out of bread... we\'ll keep that one as a backup plan. Just in case.',
+        'BuiBonus_Harbour_Upgrade_01_Sub2' => 'Well, that should settle the argument! There certainly seems to be no shortage of volunteers. Now we\'d better find a place to send them.',
+        'BuiBonus_Harbour_Upgrade_01_Sub3' => 'Splendid work from our explorers, as always!
+We\'ve found several promising routes and even signs of distant islands. Time to prepare for a proper voyage.',
+        'BuiBonus_Harbour_Upgrade_01_Sub4' => 'Everything is packed, the crews are provisioned and their wages are paid. No excuses left.
+The voyages can begin!',
+        'BuiBonus_Harbour_Upgrade_01_Sub5' => 'Their enthusiasm is certainly unbroken. If anything, we seem to have more volunteers than when we started!',
+        'BuiBonus_Harbour_Upgrade_02_Hub' => 'The routes are secure, merchant ships are arriving and our expanded harbor is ready to handle the traffic. We\'ve opened the way to distant lands and new trading partners.
+Who knows what else these routes might bring to our shores?',
+        'BuiBonus_Harbour_Upgrade_02_Sub1' => 'The worst of the threats have been dealt with, and merchant ships are already returning to the routes.',
+        'BuiBonus_Harbour_Upgrade_02_Sub2' => 'Everything is ready. The harbor can finally be expanded into a proper trading post.',
+        'BuiBonus_Harbour_Upgrade_02_Sub3' => 'Magnificent!
+Bigger piers, more storage and enough room for merchant ships. Our little harbor has certainly come a long way.',
+        'BuiBonus_Harbour_Upgrade_03_Hub' => 'So the stories were true after all. I suppose we\'ll have to take sailors\' tales a little more seriously from now on... some of them at least.',
+        'BuiBonus_Harbour_Upgrade_03_Sub1' => 'What an inauguration! The tables are empty, the ships are full and the harbor is busier than ever.
+Now, about those rather unsettling reports from the open sea...',
+        'BuiBonus_Harbour_Upgrade_03_Sub2' => 'The missing cargo has been replaced, but the reports are becoming harder to dismiss.
+Different crews, different routes, always the same fog, strange lights and things that shouldn\'t be there. Something is definitely going on.',
+        'BuiBonus_Harbour_Upgrade_03_Sub3' => 'Our expedition found something... but I\'m not sure we\'ll like the answer.
+They encountered an old ship drifting silently through the fog without any crew in sight. Yet lights moved below deck.
+Before they could investigate further, the ship vanished. It did, however, leave something behind...',
+        'BuiBonus_Harbour_Upgrade_03_Sub4' => 'I\'m not entirely sure what the blacksmith tried in the end. Judging by the state of the chest, probably everything.
+But it worked! Inside were treasures and something far more curious: plans bearing the image of our harbor... except it looks abandoned, shrouded in fog and occupied by rather translucent sailors.
+How comforting.',
+        'BuiBonus_Harbour_Upgrade_Start' => 'What began as an ambitious idea has turned into something much bigger. We have opened new routes, met new people and uncovered more than a few surprises along the way.
+I have a feeling our harbor will be rather busy from now on.',
         'BuiBonus_HauntedMansion_Start' => 'Oh my... Turns out the rumours were true - the mansion was haunted! You disturbed the ghosts, and now they\'re all over the place! At least they seem friendly enough...',
         'BuiBonus_Offshorelighthouse_Start' => 'Make sure to visit him every day so you do not miss out on his bounty.',
         'BuiBonus_OreRefinery_Bronze_02' => 'Look at the shine upon those ingots.
@@ -17478,6 +17664,13 @@ We would gladly provide aid... For a price...',
         'BuiBonus_WitchCovenUpgrade_Upgrade2' => 'Bwahaha! My sisters will make good use of these.
 
 Visit our coven when you are ready to harvest the rewards of your work.',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3' => 'Excellent, Mayor! Everything is prepared.
+Every page, every ingredient, every last little detail...
+My sisters had a few concerns about the ritual, but I\'m pleased to say most of them have stopped screaming. Bwahaha!
+Everything is ready. Come back when you are prepared to discover just how far our rituals can go.',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3Start' => 'Mayor! What fortunate timing... Bwahaha!
+My sisters and I have been working on something new. Something rather... ambitious. But such a ritual requires preparation.
+We need someone willing to prove they are ready for the consequences. Interested?',
         'BuiBonus_WitchCoven_CancelBLoodustA' => 'Always a pleasure doing business with you, Mayor... Bwahahaha',
         'BuiBonus_WitchCoven_CancelBLoodustB' => 'Always a pleasure doing business with you, Mayor... Bwahahaha',
         'BuiBonus_WitchCoven_CancelRisenArmyA' => 'Always a pleasure doing business with you, Mayor... Bwahahaha',
@@ -19692,6 +19885,7 @@ I\'m just glad we ended up with you. I hope you know how much the settlers appre
         'HW2017plus_ThePumpkinMasterSub2' => 'Wow, you gathered those in a hurry! Feel free to spend them at the merchant for items, or trade them with other players for luxury resources? It\'s up to you.',
         'HW2017plus_ZombieInvaders_Intro1' => 'What are these creatures, and where do they come from?',
         'HW2017plus_ZombieInvaders_Reach50' => 'Unholy structures have materialized out of nowhere, and monstrosities are crawling out of them.',
+        'HW2017plus_ZombieInvaders_Repeatable' => 'The threat has been dealt with for the moment, but we must remain vigilant, for they may come back.',
         'HW2017plus_ZombieInvaders_Repeatable_Timer' => 'It is just as I feared... They just keep coming.',
         'HWCampaign1_Adv1_Main' => 'Well, that\'s that problem taken care of.
 For some reason, I have a bit of a bad feeling about leaving so soon, but I can\'t quite put my finger on why... Still, there\'s nothing more for us to do here, so let\'s just say our farewells to the townsfolk and be off.',
@@ -21302,6 +21496,12 @@ However, we do still have to find a way to mollify the troublemaker in our backy
 You can explore any sector adjacent to one of your owned sectors.',
         'TutExploreClaimNew' => 'The explorer has just returned. He discovered a new sector. Each sector has its own deposits and provides additional building space. So, if you are in need of new deposits or space, don\'t hesitate to search for new sectors.',
         'TutExplorer' => 'Your Explorer is ready for his first mission',
+        'TutExplorerGroups_Main' => 'The tavern has been expanded and there is finally enough room for everyone to gather. You can now use the second tab to organise explorers into groups and send them on searches together.',
+        'TutExplorerGroups_Sub01' => 'Everything has been purchased and the building materials are ready. Time to get to work and begin the expansion!',
+        'TutExplorerGroups_Sub02' => 'The renovation is complete, and I must say: the tavern looks fantastic!
+It is still as cosy as ever, but now there is enough room for explorers to gather in groups and plan their next searches.',
+        'TutExplorerGroups_Sub03' => 'Sending explorers out together will make planning much easier from now on. Each explorer will still conduct their own search and may return at a different time.
+If you need room for larger groups, visit the merchant to permanently increase the maximum size of all explorer groups.',
         'TutFarm' => 'The farm is the most important building for successful bread production. Theoretically, all farms can harvest from the same wheat field - but the fields will deplete faster that way.',
         'TutFarmfield' => 'The fields are harvested continuously, and when they are depleted, a new field has to be built. In order to avoid a shortage you can place several fields.',
         'TutFishRefill' => 'Easy, isn\'t it? You can refill all deposits to greater than their original amount. But you can only produce refills for meat and fish by yourself. If you want to refill another deposit, you have to take a look at the merchant.',
@@ -23985,6 +24185,29 @@ I doubt that von Peahead will be satisfied unless we find and return his preciou
         'BuffQuestStrangeIdols_Sub4' => 'Let\'s try to look on the bright side. Regardless of what the idol\'s made of, I\'m sure that if it contains even a small amount of gold, we can probably sell it for a profit. It is still a very pretty decoration.',
         'BuffQuestTheJourney' => 'The surroundings of Tikki Island have been afflicted by a curse due to the missing sacred coin! We can\'t leave the Tikki like this... We must get this coin back to them! We\'ll need to craft the best ships and pack enough supplies to make it through the cursed storm.',
         'BuffQuestTheLittlePanda' => 'We just stopped some smugglers at the port, who were trying to get illegal merchandise onto our island. Hidden amongst their goods, we found a malnourished panda cub. Poor little panda... Who would do something like this? We must return him to his habitat and to his mother!',
+        'BuffQuestTheMerchantsLastVoyage_Main' => 'An old merchant\'s journal has found its way into our hands.
+Most of its pages contain the usual notes on prices, cargo and questionable business partners, but the final entries are different.
+They describe preparations for one last voyage along a forgotten trade route. They also hint at something valuable he discovered along the way.
+Perhaps we should follow in his footsteps?',
+        'BuffQuestTheMerchantsLastVoyage_Sub1' => 'The journal\'s final pages are filled with hurried notes, strange markings and references we can\'t quite make sense of.
+Perhaps our explorers can uncover something similar on their travels. Bring along a few of our finest books as well to help decipher even the worst of the merchant\'s handwriting.',
+        'BuffQuestTheMerchantsLastVoyage_Sub2' => 'The route in the journal is old... very old.
+Some landmarks have changed, others seem to have disappeared entirely, and one supposed drawing seems to be nothing more than a spilled cup of coffee.
+Still, there should be enough left to follow the merchant\'s trail. Let\'s explore some of the smaller destinations along the way.',
+        'BuffQuestTheMerchantsLastVoyage_Sub3' => 'If we\'re going any farther, we\'ll need to prepare properly.
+The merchant\'s notes mention long stretches without a friendly port in sight, so we\'ll need plenty of provisions and a capable escort.
+Elite soldiers should be up to the task. A fair wage ought to help with that.',
+        'BuffQuestTheMerchantsLastVoyage_Sub4' => 'The easy part of the route ends here. According to the journal, what follows is a long voyage through unfamiliar and dangerous waters.
+We\'ll need experienced adventurers and reliable information from our explorers if we want to stay on the merchant\'s trail.',
+        'BuffQuestTheMerchantsLastVoyage_Sub5' => 'After a long voyage, we\'ve finally reached a distant trading port mentioned in the merchant\'s journal.
+The locals have an unusual tradition: travellers are welcomed with small souvenirs to remember their visit.
+According to the journal, this custom was started many years ago by none other than our merchant! His final entry contains a simple reminder:
+
+
+"Never arrive empty-handed."
+
+
+We should follow his example. Let\'s prepare some gifts of our own before we meet our hosts.',
         'BuffQuestThePandaCub' => 'Oh no, this is terrible! The smugglers took this little panda away from his mother, and now he\'s too sad to eat or drink anything. Perhaps you should try to feed him. He seems to have taken a shining to you.',
         'BuffQuestTikkiIsland' => 'This is terrible! Most of the bandits that came to steal the Tikki\'s treasure got stranded on Tikki Island due to the curse, and now they\'ve decided to settle there! They\'re oppressing the poor Tikki, and making them do their bidding by force! This deed cannot go unpunished. We must save the Tikki tribe!',
         'BuffQuestTravelCage' => 'Now the little panda\'s been nursed back to good health, it\'s time we return him to his mother. We need to create a cage that resembles the trees on his homeland so he won\'t get nervous on the trip back - and we\'ll need a sailor that can get him there safely.',
@@ -24122,6 +24345,47 @@ The timer will restart after you grab your current gift.',
 Our only regret is that nobody ever gave us a home to return to after our ghostly adventures, leaving us to simply wander around helplessly. So please, build as many ghost lanterns on your island as po-whoooo-ssible, so we\'ll be able to return. We will reward you for every lantern with one mo-whoooooo-re item in a ghostly reward box. We\'ll give you one box every week.
 On top of that, we\'ll provide you with tidings on how you can get your hands on some extra rewards if you fulfill a certain task once a week. But only if you fulfilled the last task we gave you. We\'re not genies, you know?
 Just check by our Ghost Ship that yo-whoooooo-u\'ll find on your west coast - I believe it\'s hard to overl-whoooooo-k.',
+        'BuiBonus_Harbour_Upgrade_01_Hub' => 'Before we can set sail for distant shores, we have quite a bit of work ahead of us.
+We need plans, supplies, reliable routes and a crew willing to sail into the unknown. Let\'s make sure enthusiasm isn\'t the only thing we\'re bringing aboard.',
+        'BuiBonus_Harbour_Upgrade_01_Sub1' => 'Every great expedition begins with a plan. Preferably a good one.
+Let\'s gather experienced settlers, hear their ideas and turn all that enthusiasm into something we can actually work with.
+We\'ll need food to draw a proper crowd, and enough paper to record the useful suggestions... and perhaps a few of the less useful ones.',
+        'BuiBonus_Harbour_Upgrade_01_Sub2' => 'Our gathering produced plenty of ideas, but not everyone is convinced that opening new routes is worth the effort. Perhaps a little proof would help?
+Let\'s see how many settlers are actually willing to leave the safety of our island and seek their fortune overseas.',
+        'BuiBonus_Harbour_Upgrade_01_Sub3' => 'The farther we sail from familiar waters, the less useful our old maps become. Reefs, storms, pirates.
+Send out our explorers and let them chart possible routes to distant shores.',
+        'BuiBonus_Harbour_Upgrade_01_Sub4' => 'Our explorers have found possible routes, but some of them stretch far beyond familiar waters.
+Any crew attempting such a voyage will need proper provisions, sturdy equipment, enough food and, of course, decent pay.',
+        'BuiBonus_Harbour_Upgrade_01_Sub5' => 'Preparations are taking longer than expected, and some of our volunteers are becoming restless.
+They signed up to discover distant lands, after all, not to spend their days watching crates being counted.
+Let\'s keep the voyages going while we finish our preparations.',
+        'BuiBonus_Harbour_Upgrade_02_Hub' => 'We found someone! A fishing boat drifted into one of our newly charted routes.
+The fisherman is badly injured. He speaks of distant settlements, merchant vessels... and pirates preying on anyone unfortunate enough to cross their path.
+So there really are people beyond these waters. If we want to trade with them, we\'ll have to make the routes safe first.',
+        'BuiBonus_Harbour_Upgrade_02_Sub1' => 'The fisherman\'s reports were accurate. Scouts have identified several pirate and bandit strongholds threatening ships along our new routes.
+If we want merchants to travel these waters, we\'ll need to persuade those villains to seek another profession.',
+        'BuiBonus_Harbour_Upgrade_02_Sub2' => 'The islands we\'ve discovered are ideal for trade, and more settlers are eager to make the journey every day.
+But these new routes are long, and our little harbor was never designed for this much traffic.
+If we\'re serious about overseas trade, we\'ll need larger piers, better facilities and room for proper merchant vessels.',
+        'BuiBonus_Harbour_Upgrade_02_Sub3' => 'The materials are ready and the plans have been approved. All that\'s left is to put them together and turn our harbor into a trading post worthy of the routes we\'ve opened.',
+        'BuiBonus_Harbour_Upgrade_03_Hub' => 'Strange reports have begun arriving from settlers, merchants and crews travelling our new routes.
+Lights where no ships should be, bells heard through the fog, cargo disappearing without a trace...
+Sailors do enjoy a good story, of course. Still, perhaps we should find out whether these are merely tall tales or whether something really is lurking out there.',
+        'BuiBonus_Harbour_Upgrade_03_Sub1' => 'Before we chase rumours into the fog, our new harbor deserves a proper inauguration.
+Merchants, sailors and settlers have travelled a long way to be here, so let\'s get the whole island involved. Give our food producers a little boost so they can prepare enough for the festivities, then welcome our guests and send the first emigrants on their way.',
+        'BuiBonus_Harbour_Upgrade_03_Sub2' => 'Another ship has arrived with a strange report.
+The crew claims they saw strange lights moving through the fog shortly before several crates vanished from their cargo hold.
+No attackers, no pirates, just missing goods and a very nervous crew.
+Send our explorers along the affected routes and replace the lost cargo while we investigate.',
+        'BuiBonus_Harbour_Upgrade_03_Sub3' => 'Enough rumours. We\'ll send an armed expedition to investigate the waters ourselves.
+Prepare a crew of experienced soldiers and marksmen, and have our explorers search the most suspicious routes.
+If there really is something hiding in that fog, we\'ll find it.',
+        'BuiBonus_Harbour_Upgrade_03_Sub4' => 'Our expedition recovered an old sea chest from the waters where the mysterious ship disappeared.
+The lock is unlike anything we\'ve seen before.
+Maybe the blacksmith will find a way to open it? Give him whatever he asks for...',
+        'BuiBonus_Harbour_Upgrade_Start' => 'There is still so much out there to discover, to learn... and, if we\'re clever about it, to earn!
+Some settlers dream of distant lands, some seek a new home, and others simply seem unable to stay in one place for very long. It\'s just in our nature. If we establish new settlements and open new trade routes, who knows what opportunities await us?
+I say we find out!',
         'BuiBonus_HauntedMansion_Start' => 'Your settlers are starting to worry about that new mansion you built... They say it\'s haunted by ghosts! Let\'s investigate.',
         'BuiBonus_Offshorelighthouse_Start' => 'The old lighthouse keeper is offering his surplus catch.',
         'BuiBonus_OreRefinery_Bronze_02' => 'The refinery functions well enough, Major, yet the copper it yields still bears too much waste within it.
@@ -24177,9 +24441,9 @@ There are entire techniques missing from its design.',
         'BuiBonus_OreRefinery_Upgrades_03' => 'Rumors speak of northern engineers who harness steam pressure, desert metallurgists who separate ore with powdered salts, and distant island artisans who refine steel through repeated folding and purification.',
         'BuiBonus_Smokehouse_MiniStart' => 'The island\'s master smokers have prepared a special delicacy in your honour. Pay a visit to the Smokehouse Tribute and see what they have waiting for you.
 You can find your Smoked Fish Steak in your Star Menu after visiting the Smokehouse Tribute.',
-        'BuiBonus_Smokehouse_Mini_Loop' => 'Creating the perfect smoked delicacy takes time. The island\'s master smokers never rush their craft and only serve the finest results.
-Come back in a day to collect your next Smoked Fish Steak. Remember: a new one won\'t be prepared until the previous one has been collected.',
         'BuiBonus_Smokehouse_Mini_Timer' => 'Creating the perfect smoked delicacy takes time. The island\'s master smokers never rush their craft and only serve the finest results.
+Come back in a day to collect your next Smoked Fish Steak. Remember: a new one won\'t be prepared until the previous one has been collected.',
+        'BuiBonus_Smokehouse_Mini_Timer_Loop' => 'Creating the perfect smoked delicacy takes time. The island\'s master smokers never rush their craft and only serve the finest results.
 Come back in a day to collect your next Smoked Fish Steak. Remember: a new one won\'t be prepared until the previous one has been collected.',
         'BuiBonus_WitchCovenUpgrade_Start' => 'Mayor, have you noticed the odd newcomers?
 
@@ -24198,6 +24462,12 @@ There are many secrets — so much knowledge yet untapped.
 Why not provide us with any ancient scriptures you can find?
 
 A person of your stature cannot be left behind in matters of wisdom...',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3' => 'Still curious, Mayor?
+Very well... Don\'t say we didn\'t warn you.
+Before we attempt our newest ritual, we need to know you can handle everything we have taught you so far. Put our existing rituals to good use and bring us the pages we require.
+Once everything is prepared, we can finally attempt something far more... interesting.',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3Start' => 'Mayor, it seems our unusual neighbours have been rather busy lately. Strange lights, unfamiliar smells... and was that an explosion?
+Perhaps we should pay them another visit and see what they are working on.',
         'BuiBonus_WitchCoven_CancelBLoodustA' => 'It would be a shame to leave an unsatisfied customer.
 
 Never fear. We can undo the effects... for a price...',
@@ -29010,6 +29280,12 @@ For this you have received an explorer.
         'TutExploreClaimNew' => 'I have just returned from the king\'s library. It seems that this island has not been mapped yet. It\'s very likely that there\'s a lot we can use here, it\'s just that we don\'t know where the resources are to be found. Send an explorer to discover the hidden areas one by one. Similarly to the geologist, you can hire an explorer at the tavern.',
         'TutExplorer' => 'As you may remember, the first four sectors were discovered automatically. All following sectors have to be discovered manually by another Specialist: The Explorer.
 You can hire Explorers in your Tavern...',
+        'TutExplorerGroups_Main' => 'Every adventure begins with a group of adventurous explorers gathering at the tavern. There is just one problem:
+Our tavern is too small! How are we supposed to plan searches efficiently when there is barely enough room to sit?',
+        'TutExplorerGroups_Sub01' => 'First, the tavern needs some renovation. We all love its rustic charm, but there simply isn’t enough space. Let’s move a few beams and rearrange the interior. We’ll need some resources to get started.',
+        'TutExplorerGroups_Sub02' => 'Everything is ready for the renovation. With a larger common room and a few additional tables, we can create enough space for explorers to gather and plan their searches.
+Finish upgrading the tavern to unlock its new function.',
+        'TutExplorerGroups_Sub03' => 'Our explorers can now plan their searches together. Select the tavern and open the second tab to create and manage explorer groups.',
         'TutFarm' => 'Hello and greetings. Some days ago we made some tests on the earth on the island, and found that it is perfect for growing wheat. We could use that to bake bread. What do you think about building some farms for cultivating wheat?',
         'TutFarmfield' => 'Ah, I see you\'ve already built a wheat field. Every farm harvests only from the nearest wheat field. However, it\'s wise to have multiple wheat fields, as they deplete after a while. If there\'s no other wheat field left, the farm will stop production.',
         'TutFishRefill' => 'Have you already noticed that your deposits deplete when you destroy them? There are deposits you have to refill manually, like fish. Therefore, you have to produce a refill in your provision house and use it on the depleted deposit.',
@@ -30995,6 +31271,7 @@ Each player should destroy those on their own attack path.',
         'CheckPopulation_ge_maxCapacity' => 'Have a population capacity of {0} or more.',
         'CheckStorage_ChkStorage' => 'Have a storage capacity of {0} or more.',
         'Collections_le_Pickups' => 'Collect all the collectibles on the map',
+        'DepositDepleted' => 'Deplete {0} deposit(s) of the following resources: {1}',
         'Deposit_consume_BronzeOre' => 'Refill a copper deposit.',
         'Deposit_geDelta_Fish' => 'Refill fish deposits by {0} however you wish.',
         'Deposit_geDelta_Meat' => 'Refill meat deposits by {0} by any means of your choice.',
@@ -31004,6 +31281,7 @@ Each player should destroy those on their own attack path.',
         'Deposit_ge_RealWood' => 'Have your hardwood forester(s) plant {0} hardwood tree(s)',
         'Deposit_ge_Salpeter' => 'Refill a total of {0} saltpetre on your Saltpetre deposits.',
         'Deposit_ge_TitaniumOre' => 'Refill a total of {0} titanium ore on your titanium ore deposits.',
+        'EffectBuffTradeGifts' => 'Trade Gifts',
         'EventCollections_le_Pickups' => 'Find all the Hidden Easter Eggs before the timer runs out.',
         'EventCollections_le_Pickups_EventPickups' => 'Collect all the collectibles on the map.',
         'EventCounter_ActivePlayer' => 'Unite and defeat the golems.',
@@ -31077,6 +31355,7 @@ Each player should destroy those on their own attack path.',
         'PayForQuestFinish_ArmoredMarksman' => 'Delegate {0} Armored Marksman/men from your storage.',
         'PayForQuestFinish_BattleHorse' => 'Pay {0} battle horse(s) from your storage.',
         'PayForQuestFinish_Beer' => 'Pay {0} Brew from your storage.',
+        'PayForQuestFinish_Beer_icon_beer.png' => 'Pay {0} Brew from your storage.',
         'PayForQuestFinish_Besieger' => 'Delegate {0} besieger(s) from your storage.',
         'PayForQuestFinish_BookFitting' => 'Pay {0} bookfitting(s) from your storage.',
         'PayForQuestFinish_Bow' => 'Pay {0} Bow(s) from your storage.',
@@ -31152,6 +31431,7 @@ Each player should destroy those on their own attack path.',
         'PayForQuestFinish_Sausage' => 'Pay {0} Sausage(s) from your storage.',
         'PayForQuestFinish_SimplePaper' => 'Pay {0} Simple Paper(s) from your storage.',
         'PayForQuestFinish_Soldier' => 'Delegate {0} Soldier(s) from your storage.',
+        'PayForQuestFinish_SpikedMace' => 'Pay {0} Steel Swords from your storage.',
         'PayForQuestFinish_StarfallGas' => 'Pay {0} Forerunner Gas from your storage.',
         'PayForQuestFinish_StarfallHullParts' => 'Pay {0} Forerunner Hull Part(s) from your storage.',
         'PayForQuestFinish_StarfallSailCloth' => 'Pay {0} Forerunner Sail(s) from your storage.',
@@ -31908,6 +32188,7 @@ Each player should destroy those on their own attack path.',
         'Resource_produce_AdvancedPaper' => 'Produce at least {0} advanced paper.',
         'Resource_produce_AdvancedTools' => 'Produce at least {0} advanced tool(s) in your workyards.',
         'Resource_produce_Beer' => 'Produce at least {0} Brew.',
+        'Resource_produce_Beer_icon_beer.png' => 'Produce at least {0} Brew.',
         'Resource_produce_BookFitting' => 'Produce at least {0} bookfitting(s).',
         'Resource_produce_Bow' => 'Produce at least {0} Bow(s).',
         'Resource_produce_Bread' => 'Produce at least {0} Bread.',
@@ -32441,6 +32722,7 @@ Each player should destroy those on their own attack path.',
         'completeadventurelist_AnyMission_Dif6_1' => 'Complete a mission with a difficulty of 6 or higher.',
         'completeadventurelist_AnyMission_many' => 'Complete {0} missions.',
         'completeadventurelist_ArabianNights_1' => 'Complete an "Arabian Nights" adventure.',
+        'completeadventurelist_BuffAdventures_ValuableIntel' => 'Complete the venture "Valuable Intel"',
         'completeadventurelist_Buff_adv' => 'Complete any scenario adventure.',
         'completeadventurelist_Buff_adv_stormrecovery' => 'Complete the "Storm Recovery" scenario.',
         'completeadventurelist_Coop_1' => 'Complete a co-op mission.',
@@ -32468,6 +32750,7 @@ Each player should destroy those on their own attack path.',
         'completeadventurelist_Fairytale' => 'Complete any fairytale adventure.',
         'completeadventurelist_Fairytale_1' => 'Complete a fairytale adventure.',
         'completeadventurelist_Fairytale_many' => 'Complete {0} fairytale adventures.',
+        'completeadventurelist_Gunpowder' => 'Complete the adventure "Gunpowder"',
         'completeadventurelist_Mini_1' => 'Complete a mini mission.',
         'completeadventurelist_Mini_many' => 'Complete {0} mini missions.',
         'completeadventurelist_Mission_Dif3_many' => 'Complete {0} mission(s) with a difficulty of 3 or higher.',
@@ -32493,6 +32776,7 @@ Each player should destroy those on their own attack path.',
         'completeadventurelist_TaskMed_Fairytale' => 'Complete any fairytale adventure.',
         'completeadventurelist_TaskMed_Mini' => 'Complete any mini adventure.',
         'completeadventurelist_Task_AnyAdv' => 'Complete any adventure.',
+        'completeadventurelist_TheIslandOfThePirates' => 'Complete the adventure "The Island of the Pirates"',
         'completeadventurelist_Venture_1' => 'Complete a venture.',
         'completeadventurelist_Venture_many' => 'Complete {0} venture(s).',
         'completeadventurelist_adv_besieged_city' => 'Complete {0} "Sinbad and the Besieged City" adventure(s)',
@@ -32696,6 +32980,9 @@ Each player should destroy those on their own attack path.',
         'population_military' => 'Have at least {0} military unit(s).',
         'population_workers' => 'Have at least {0} working settler(s).',
         'produceditemlist' => 'Create {0} item(s).',
+        'produceditemlist_Harbour' => 'Let {0} Settlers emigrate via the harbor.',
+        'produceditemlist_HiredMilitaryReaninmatedArmy' => 'Produce at least {0} Dark Ritual: Risen Army',
+        'produceditemlist_Item_HarbourProduction1' => 'Let {0} settlers emigrate via the harbor.',
         'produceditemlist_bookbinder' => 'Create {0} {1,RES}(s) in the bookbinder.',
         'produceditemlist_bowmen' => 'Train {0} bowman/men.',
         'produceditemlist_item' => 'Create {1,RES} {0} time(s).',
@@ -32743,6 +33030,14 @@ Each player should destroy those on their own attack path.',
         'sectorexplored_EpicForgePrologue' => 'Explore the area surrounding the Archipelago Mountain.',
         'sectorliberated_TMC_LiberateNorth' => 'Clear the abandoned northern outpost of all enemies.',
         'sectorliberated_TMC_LiberateSouth' => 'Defeat all enemies on the way to the southern outpost.',
+        'sendspecialistgroup' => 'Send any group of explorers on a mission.',
+        'sendspecialistgroup_amount' => 'Send groups of explorers on missions {0} x.',
+        'sendspecialistgroup_amount_max' => 'Send groups of at least {1} explorers on missions {0} x.',
+        'sendspecialistgroup_amount_min' => 'Send groups of at most {1} explorers on missions {0} x.',
+        'sendspecialistgroup_amount_min_max' => 'Send groups of at least {1} and at most {2} explorers on missions {0} x.',
+        'sendspecialistgroup_max' => 'Send groups of at most {0} explorers on missions.',
+        'sendspecialistgroup_min' => 'Send groups of at least {0} explorers on missions.',
+        'sendspecialistgroup_min_max' => 'Send groups of at least {0} and at most {1} explorers on missions.',
         'skilllevel' => 'Invest at least {0} book(s) in the following skill(s): {1,LAB}',
         'skilltreepoints' => 'Invest at least {0} {1,RES}(s) into one single {2,SPE}',
         'soldgoods' => 'Sell at least {0} unit(s) of goods to other players through trade.',
@@ -33839,6 +34134,12 @@ Each player should destroy those on their own attack path.',
         'BuffQuestStrangeIdols_Sub4' => 'Still Worth It',
         'BuffQuestTheJourney' => 'Prepare For The Journey',
         'BuffQuestTheLittlePanda' => 'The Little Panda',
+        'BuffQuestTheMerchantsLastVoyage_Main' => 'The Merchant\'s Final Voyage',
+        'BuffQuestTheMerchantsLastVoyage_Sub1' => 'Curious Manuscript',
+        'BuffQuestTheMerchantsLastVoyage_Sub2' => 'Following Old Routes',
+        'BuffQuestTheMerchantsLastVoyage_Sub3' => 'Prepare the Journey',
+        'BuffQuestTheMerchantsLastVoyage_Sub4' => 'Into Uncharted Waters',
+        'BuffQuestTheMerchantsLastVoyage_Sub5' => 'Trade Gifts',
         'BuffQuestThePandaCub' => 'Nursing the Cub',
         'BuffQuestTikkiIsland' => 'Tikki Island',
         'BuffQuestTravelCage' => 'Returning to Mama Panda',
@@ -33923,6 +34224,22 @@ Part II',
         'BuiBonus_GiftChristmasTree_Timer' => 'Time to next gift',
         'BuiBonus_GiftChristmasTree_Timer_Loop' => 'Time to next gift',
         'BuiBonus_GiftGhostShip_Start' => 'Ghostly Appearance',
+        'BuiBonus_Harbour_Upgrade_01_Hub' => 'Preparations Begin',
+        'BuiBonus_Harbour_Upgrade_01_Sub1' => 'Expansion Plans',
+        'BuiBonus_Harbour_Upgrade_01_Sub2' => 'The Demand Is Demonstrated',
+        'BuiBonus_Harbour_Upgrade_01_Sub3' => 'Finding New Routes',
+        'BuiBonus_Harbour_Upgrade_01_Sub4' => 'Provisioning the Crews',
+        'BuiBonus_Harbour_Upgrade_01_Sub5' => 'To Settle Is Our Nature',
+        'BuiBonus_Harbour_Upgrade_02_Hub' => 'Secure Routes',
+        'BuiBonus_Harbour_Upgrade_02_Sub1' => 'Reports From Faraway Lands',
+        'BuiBonus_Harbour_Upgrade_02_Sub2' => 'The Last Pier',
+        'BuiBonus_Harbour_Upgrade_02_Sub3' => 'Harbor Expansion',
+        'BuiBonus_Harbour_Upgrade_03_Hub' => 'Discover Mysteries',
+        'BuiBonus_Harbour_Upgrade_03_Sub1' => 'Inauguration Day',
+        'BuiBonus_Harbour_Upgrade_03_Sub2' => 'Strange Reports',
+        'BuiBonus_Harbour_Upgrade_03_Sub3' => 'Investigating the Waters',
+        'BuiBonus_Harbour_Upgrade_03_Sub4' => 'The Ghost Ship\'s Chest',
+        'BuiBonus_Harbour_Upgrade_Start' => 'Opening New Sea Routes',
         'BuiBonus_HauntedMansion_Start' => 'The Haunted Mansion',
         'BuiBonus_Offshorelighthouse_Start' => 'Surplus Catch',
         'BuiBonus_OreRefinery_Bronze_02' => 'Deeper Copper Knowledge',
@@ -33947,11 +34264,13 @@ Part II',
         'BuiBonus_OreRefinery_Upgrades_02' => 'Deeper Knowledge',
         'BuiBonus_OreRefinery_Upgrades_03' => 'Deepest Knowledge',
         'BuiBonus_Smokehouse_MiniStart' => 'A tribute to the Smokehouse',
-        'BuiBonus_Smokehouse_Mini_Loop' => 'The next delicacy is being prepared',
         'BuiBonus_Smokehouse_Mini_Timer' => 'The next delicacy is being prepared',
+        'BuiBonus_Smokehouse_Mini_Timer_Loop' => 'The next delicacy is being prepared',
         'BuiBonus_WitchCovenUpgrade_Start' => 'Strange New Neighbors',
         'BuiBonus_WitchCovenUpgrade_Upgrade1' => 'Curiosity Killed the Cat',
         'BuiBonus_WitchCovenUpgrade_Upgrade2' => 'Some Questions are Better Left Unanswered',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3' => '... You Really Shouldn\'t Have Asked',
+        'BuiBonus_WitchCovenUpgrade_Upgrade3Start' => 'Just One More Question...',
         'BuiBonus_WitchCoven_CancelBLoodustA' => 'Buyer\'s Remorse',
         'BuiBonus_WitchCoven_CancelBLoodustB' => 'Unsatisfied Customer',
         'BuiBonus_WitchCoven_CancelRisenArmyA' => 'Not what you expected?',
@@ -36969,6 +37288,10 @@ Part II',
         'TutExploreClaim' => 'Discovering new sectors',
         'TutExploreClaimNew' => 'Discovering new sectors',
         'TutExplorer' => 'The Explorer',
+        'TutExplorerGroups_Main' => 'The Tavern’s New Calling',
+        'TutExplorerGroups_Sub01' => 'Renovation Work',
+        'TutExplorerGroups_Sub02' => 'Room For More',
+        'TutExplorerGroups_Sub03' => 'Meet the Team',
         'TutFarm' => 'Fertile ground',
         'TutFarmfield' => 'Wheat field',
         'TutFishRefill' => 'Refill fish deposits',
@@ -37816,6 +38139,7 @@ Part II',
         'AddResource_ConvertPlatinumOreToStarCoin' => 'Star Money Pressing',
         'AddResource_ConvertPopulationToCoin' => 'Emigration Offer',
         'AddResource_ConvertPopulationToCoin2' => 'Speedy Emigration Offer',
+        'AddResource_ConvertPopulationToCoin3' => 'First-Class Emigration Offer',
         'AddResource_ConvertPresentsToCoins' => 'Old Present Collection',
         'AddResource_ConvertPumpkinsToCoins' => 'Pumpkin Soup',
         'AddResource_ConvertRealPlankToBalloons' => 'Hardwood plank conversion',
@@ -37871,6 +38195,7 @@ Part II',
         'AdventureZoneTravelBoostMedium' => 'Normal Star Chart',
         'AdventureZoneTravelBoost_BlackTree' => 'Black Vortex',
         'AdventureZoneTravelBoost_DoggyBag' => 'Doggy Bag',
+        'AlchemicalGeologist' => 'Alchemical Geologist',
         'Alloy' => 'Titanium',
         'AlloyOre' => 'Titanium Ore',
         'AlloyedPike' => 'Titanium Pike',
@@ -38254,6 +38579,8 @@ Part II',
         'ChangeSkin_FlowerBlossomsResidence_green_temp' => '5 Day Skin: Residences (Flower Blossoms Residence, Green)',
         'ChangeSkin_FlowerBlossomsStorehouse_blue_temp' => '5 Day Skin: Storehouses (Flower Blossoms Storehouse, Blue)',
         'ChangeSkin_FlowerBlossomsStorehouse_green_temp' => '5 Day Skin: Storehouses (Flower Blossoms Storehouse, Green)',
+        'ChangeSkin_Halloween2026_Harbour_long' => '15-Day Skin: Harbor (Lost Souls)',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Skin: Harbor (Lost Souls)',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => 'Haunted Spider Warehouse',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_long' => '15 Day Skin: Improved Floating Residence (Frozen Over)',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_permanent' => 'Skin: Improved Floating Residence (Frozen Over)',
@@ -38493,6 +38820,7 @@ Part II',
         'EffectBuffSpyglass' => 'Spyglass',
         'EffectBuffSweetTreat' => 'Mr. Croix Sant\'s Ultimate Treat',
         'EffectBuffTentDecoration' => 'Marble Bust',
+        'EffectBuffTradeGifts' => 'Trade Gifts',
         'EffectBuffTreasureFleetReportHigh' => 'Treasure Fleet Report',
         'EffectBuffTreasureFleetReportLow' => 'Treasure Fleet Report',
         'EffectBuffVitaminRemedy' => 'Vitamin-Filled Remedy',
@@ -38805,6 +39133,9 @@ Certificate',
         'Guild_Fest_tradein_Wood' => 'Pinewood for Guild Fest Tokens',
         'Gunpowder' => 'Gunpowder',
         'Halloween2019General' => 'Younger Gemini General',
+        'HalloweenBundle2026_Large' => 'Creepy Chest',
+        'HalloweenBundle2026_Medium' => 'Creepy Box',
+        'HalloweenBundle2026_Small' => 'Creepy Bag',
         'HalloweenEvent_Ghostbuster' => 'Treat',
         'HalloweenEvent_Horror' => 'Trick',
         'HalloweenGeneral' => 'Grim Reaper General',
@@ -38812,6 +39143,8 @@ Certificate',
         'HalloweenGeneralDracul' => 'Lord Dracul',
         'HalloweenResource' => 'Pumpkins',
         'HalloweenZombieInvader' => 'Zombie Invader',
+        'HarbourAid' => 'Bell Buoy',
+        'HarbourUpgrade_UpgradeLvl3' => 'Harbor upgrade',
         'HardCurrency' => 'Gems',
         'HeartFruit' => 'Heart Tree Fruit',
         'HiredMilitary' => 'Add military units: {0} {1,RES}',
@@ -38926,7 +39259,9 @@ Certificate',
         'Loottable_FlyingHouseMysteryBox' => 'Flying House Find',
         'Loottable_GhostLanternMysteryBox' => 'Ghost Box',
         'Loottable_GiftChristmasTreeMysteryBox' => 'Gift Christmas Tree Box',
+        'Loottable_Halloween2026_GhostShipChest' => 'Ghost Ship\'s Chest',
         'Loottable_HalloweenMysteryBox' => 'Halloween Surprise',
+        'Loottable_Harbour_TravelSouvenirs' => 'Travel Souvenirs',
         'Loottable_ImprovedBuildingBox' => '"Improved" Christmas Surprise',
         'Loottable_LargeDefBuild' => 'Contains a minimum of 3 random Strongholds, including the chance of a mixed camp. Has an additional chance of acquiring a random fourth Fortified Camp (lvl 2).',
         'Loottable_LuxuryResourceBox' => 'Valuable Resource Box',
@@ -38940,6 +39275,8 @@ Certificate',
         'Loottable_RefillMysteryBox' => 'Refill Collection',
         'Loottable_RewardBoxCommon' => 'Common Reward Box',
         'Loottable_RewardBoxManuscriptRecipe' => 'Reward Box',
+        'Loottable_RewardBoxMineralCache' => 'Mineral Cache',
+        'Loottable_RewardBoxTravelSouvenirsRecipe' => 'Reward Box',
         'Loottable_SmallDefBuild' => 'Contains a minimum of 2 random strongholds. Has an additional chance of getting a random third fortified camp (lvl 2).',
         'Loottable_Starfall_MysteryBox1' => 'Basic Compendium of Starfall Phenomenon Discoveries',
         'Loottable_Starfall_MysteryBox1B' => 'Basic Compendium of Starfall Phenomenon Breakthroughs',
@@ -39295,17 +39632,25 @@ Certificate',
         'ProvisionerBuffLvlGuildFestGrounds2' => 'Cheer harder!',
         'ProvisionerBuffLvl_ChristmasStollen' => 'Christmas Stollen',
         'ProvisionerBuffTravelDocuments' => 'Express Travel Documents',
+        'ProvisionerBuffTravelDocuments2' => 'Priority Sailing Orders',
         'ProvisionerBuffZoneLvl1' => 'Provisioner Banquet',
         'ProvisionerBuffZoneLvl2' => 'Spring Festival',
         'PvPXp' => 'PvP XP',
         'QuestStart_ANewStone' => 'Shiny Gemstone',
+        'QuestStart_OpeningNewSeaRoutes' => 'Quest: Opening New Sea Routes',
         'QuestStart_OreRefinery' => 'Quest: Exotic Metallurgy',
         'QuestStart_SavetheDeers' => 'Deer Tracker',
         'QuestStart_SilkCat' => 'Elaborate Cat Collar',
+        'QuestStart_TheMerchantsLastVoyage' => 'The Merchant\'s Old Diary',
         'QuestStart_UnlockStarfallShip' => 'The Forerunner',
         'QuestStart_WeddingStory1' => 'Wedding Story: A man\'s best friend?',
         'QuestStart_WeddingStory2' => 'Wedding Story: The Entitled Bride',
         'QuestStart_WeddingStory3' => 'Wedding Story: The Overzealous Florist',
+        'QuestionableLab' => 'Laboratory of Questionable Experiments',
+        'QuestionableLabBuff1_1' => 'Catalytic Infusion',
+        'QuestionableLabBuff1_2' => 'Catalytic Infusion',
+        'QuestionableLabBuff1_3' => 'Catalytic Infusion',
+        'QuestionableLabBuff2' => 'Hidden Veins',
         'RabbitsLuckCharm' => 'Rabbit Lucky Charm',
         'RaidersBoss1' => 'Uproarious Bull',
         'RaidersBowman' => 'Composite Bowman',
@@ -39506,6 +39851,7 @@ Certificate',
         'TravelGuideNormalPart' => 'Normal Travel Guide Snippet',
         'TravelGuideRough' => 'Rough Travel Guide',
         'TravelGuideRoughPart' => 'Rough Travel Guide Snippet',
+        'TravelSouvenirs' => 'Travel Souvenirs',
         'TreasureShipLoot' => 'Treasure',
         'Tree' => 'Tree',
         'TroopLimitCompleteData' => 'Troop limit',
@@ -39568,6 +39914,7 @@ Certificate',
         'WinConditionBuilding' => 'Building',
         'WinConditionSupply' => 'Supplies',
         'WinterGarden' => 'Winter Garden',
+        'WitchCovenForbiddenStrengthAdventure' => 'Dark Ritual: Forbidden Strength',
         'WitchCovenGrimoirePage1' => 'Witchy Grimoire Page I',
         'WitchCovenGrimoirePage10' => 'Witchy Grimoire Page X',
         'WitchCovenGrimoirePage11' => 'Witchy Grimoire Page XI',
@@ -39588,6 +39935,8 @@ Certificate',
         'WitchCovenGrimoirePage7' => 'Witchy Grimoire Page VII',
         'WitchCovenGrimoirePage8' => 'Witchy Grimoire Page VIII',
         'WitchCovenGrimoirePage9' => 'Witchy Grimoire Page IX',
+        'WitchCovenInfectionAdventure' => 'Dark Curse: Spreading Infection',
+        'WitchCovenUpgrade_Upgrade3' => 'Grimoire of Blackest Magic',
         'Wood' => 'Pinewood',
         'Wool' => 'Wool',
         'Workers' => 'Workers',
@@ -39852,6 +40201,7 @@ Send your men and see to it that this stronghold is destroyed!',
 
 She lives in a poisonous swamp and is believed to have the ugliest face you can imagine, with warts all over her deformed nose and a laugh that will freeze your spine. Anyone who dares to journey into her realm is sure to earn fame and glory.',
         'AirBundle' => 'A time-limited exclusive anniversary event bundle. It’s packed full of sweet items from the last events, which some of you may have missed due to us changing from our Flash client to the new, swish Air version of our game. This is your chance to get your hands on the content and take advantage of a huge 70% discount!',
+        'AlchemicalGeologist' => 'A curious geologist who combines his knowledge of geology with the art of alchemy.',
         'AnimalBuff_ghosts' => 'An ancient board game... or perhaps it\'s something more? Legend has it that this board can be used to talk with the spirits, and bring them to you... Ages 6+, from 2 to 6 players!',
         'AnimalBuff_zombies' => 'Be careful with this! One mishap may turn dozens of your settlers into zombies! They may be harmless, but they would surely scare away all the wildlife on our island. Just imagine how scary that would be!',
         'Anniversary2019General' => 'Need help during ventures, or just need a general capable of leading a huge army? Don\'t get fooled by this one\'s friendly appearance - recruit him while you can!',
@@ -39945,9 +40295,9 @@ Just standing beside such a tree, you can feel its arcane power permeate through
 He prefers the aid of a small group of reliable horsemen to get the job done. After his enemies are vanquished, he will return home with coffers full of loot.',
         'BronzeMineEndless' => 'Rumours of black magic and sinister curses have surrounded the Endless Mine for decades, until recently, when a resourceful and unflinching young business man decided to avail himself of the concept.',
         'BronzeOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'BronzeOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working copper.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'BronzeOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'BronzeSwordsLvl1' => 'The perfect weapons for new recruits. While useful in combat, these swords are designed to help their wielders adjust to the weight of a blade before transitioning to more powerful ones.',
         'BuffAd_Easter2015' => 'A special scenario only available during Easter. Find out what happened to the mysterious Easter egg production farm.',
         'BuffAdventureGrainConflict' => 'Not far from here there lies Grain Island, a small island full of swaying, golden ears, which gave the island its name. On this small piece of land, there are two towns - one producing the most delicious brew in these spheres, the other baking the tastiest bread of all the known kingdoms.
@@ -40180,6 +40530,7 @@ Note: The merchant indicates that the snow storm can slow down travelling.',
         'ChangeDefaultSkinBuffMasonPermanent' => 'This is a special buff which lets you change the appearance of  one of your masons, giving them a retro-style look.',
         'ChangeDefaultSkinBuffWellPermanent' => 'This is a special buff which lets you change the appearance of  one of your wells, giving it a retro-style look.',
         'ChangeDefaultSkinBuffWoodcutterPermanent' => 'This is a special buff which lets you change the appearance of one of your woodcutters, giving them a retro-style look.',
+        'ChangeDefaultSkin_Anniversary2026_MayorsHouse_perm' => 'A permanent skin for the Mayor\'s house that has stood the test of time.',
         'ChangeDefaultSkin_ArtMuseum_blue_permanent' => 'A permanent cosmetic skin for the Art Museum in blue.',
         'ChangeDefaultSkin_ChristmasBarracks_permanent' => 'Theme your island with festive cheer and spread holiday joy with our enchanting line of Christmas building skins!',
         'ChangeDefaultSkin_ChristmasProvisionHouse_permanent' => 'Theme your island with festive cheer and spread holiday joy with our enchanting line of Christmas building skins!',
@@ -40241,6 +40592,7 @@ Don\'t you know it\'s just an illusion? I know a hermit who will gladly teach yo
         'ChangeSkin_Elari_Residence_temp' => 'The Elari share their crafting knowledge and give you the opportunity to change the look of your 2x2 Residence into an Elari Residence for 15 days!',
         'ChangeSkin_Elari_TrainingGrounds_temp' => 'The Elari share their crafting knowledge and give you the opportunity to change the look of your Barracks into an Elari Training Ground for 15 days!',
         'ChangeSkin_Elari_Warehouse_temp' => 'The Elari share their crafting knowledge and give you the opportunity to change the look of your 2x2 Storagehouse into an Elari Warehouse for 15 days!',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'A spooky permanent skin for the harbor. Scary.',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => 'Haunted houses may be more famous, but what’s even scarier than ghosts? YES! SPIDERS! And this haunted warehouse is infested with spiders! Or is it just one huge spider?',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_long' => 'Transforms an Improved Floating Residence into a tranquil winterly variation.',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_permanent' => 'Transforms an Improved Floating Residence into a tranquil winterly variation.',
@@ -40553,9 +40905,9 @@ Where else do you get a delicacy that costs 3x less than the ingredients normall
         'GloryExploriExplorer' => 'A horse-loving explorer who is still tied to a troubled past. She is always seeking the thrill of the special adventure.',
         'GoldMineEndless' => 'By finding a vein of gold that runs so deep it\'ll last for several generations, the mine will appear all but endless. Just don´t let the gold fever get a grip on you!',
         'GoldOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'GoldOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working gold.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'GoldOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'GoldOreLvl1' => 'A pirate crew wants to sell you a "treasure of gold". When you open one of the chests to reveal gold ore instead of the expected coins, they just shrug.',
         'GoldheartedGeologist' => 'A geologist with a heart of gold. It seems as if the gods want to reward her kindness and hard-working nature.',
         'GrandFieldHospital' => 'Produce zone buffs that allow you to recover troops after battles.',
@@ -40578,6 +40930,9 @@ Why not give them a fresh coat of grout with a brand-new Grout Factory!',
         'Halloween2019General' => 'Never look down on the baby of the family. Despite looking much like his brother, the Younger Gemini General doesn\'t draw his strength from a huge army. Instead, he relies mostly on himself, and only takes a handful of units with him to guard his back. One can only speculate as to where his strength comes from, but his reddish skin suggests something supernatural.',
         'Halloween2021Bundle1' => 'Treat yourself with this horrifyingly useful set of buildings, specialists and buffs.',
         'Halloween2021Bundle2' => 'Get the Halloween Spirit going with this convenient bundle.',
+        'HalloweenBundle2026_Large' => 'A large bundle packed with all sorts of creepy surprises.',
+        'HalloweenBundle2026_Medium' => 'A medium bundle packed with all sorts of creepy surprises.',
+        'HalloweenBundle2026_Small' => 'A small bundle packed with all sorts of creepy surprises.',
         'HalloweenGeneral' => 'It is Halloween and the Grim Reaper is visiting you. He wants to make an offer: he will lead your army, and in turn only wants a few pumpkins... and your soul.',
         'HalloweenGeneralDracul' => 'The sinister nobleman introduces himself as Lord Dracul. Thirsty for... battle, he is willing to lead your troops. It seems he does not care for which side he fights; some pumpkins will be all it takes to bring him to you.',
         'HalloweenRefill' => 'Mysteriously sparkling seeds, fallen from the moon. These can miraculously enrich any deposit to which they are applied. How is this possible, you ask? Well, even Alchemy can\'t explain everything.',
@@ -40585,6 +40940,7 @@ Why not give them a fresh coat of grout with a brand-new Grout Factory!',
         'HalloweenResourceLvl2' => 'A woman farmer has collected a basket of pumpkins, but when one of them started to talk and said that the basket was uncomfortable, the woman decided she\'d rather sell the lot as soon as possible! Do you want to buy them?',
         'HalloweenResourceLvl3' => 'A cart of pumpkins seemingly started to move on its own. Only when looking closely could you see that the pumpkins themselves were pushing the cart. At least, until a farmer caught them and made them available for sale. A small fence around the cart suffices to keep them in place.',
         'HarborTowerWarehouse' => 'All goods are stored, delivered and taken from here.',
+        'HarbourAid' => 'A decoration building that increases the harbor\'s production speed.',
         'HardCurrencyLvl1' => 'Some gems to help you make smoother progress while testing on the test environment.',
         'HardPlanksLvl1' => 'Higher class building materials in one convenient package. Weighs nearly nothing and can be transported to a storehouse near you immediately.',
         'HardPlanksLvl2' => 'A settler has overestimated the building materials needed for his residence and has a lot of hardwood planks left over. He\'d like to sell them as quickly as possible.',
@@ -40648,6 +41004,7 @@ This bakery is equipped with optimized ovens and extra-precise hourglasses.',
         'IncreaseMaxBuildingsLvl1' => 'Ten blank building licences directly from the high court of the royal palace. These will allow you to construct even more buildings in your marvelous city.',
         'IncreaseMaxBuildingsLvl2' => 'The over-worked secretary in the royal palace has lost track of how many building licences you have been given already. A little precious gift might convince him to just hand over a whole batch of blank building licences to you...',
         'IncreaseMaxBuildings_EpicRaid' => 'The high court of the royal palace is highly interested in magic beanstalks. They will even offer you these 5 additional building licences for your city.',
+        'IncreaseSpecialistGroupSize5' => 'A growing fleet of explorers calls for better organisation. Send even larger groups of explorers on the same search with a single click.',
         'InflatableResidence' => 'A residence with walls made of cloth filled with air. Pretty portable, but you need a good set of lungs to set it up.',
         'InflatableStorehouse' => 'A storehouse with walls so bouncy, even if you drop something, it won\'t break - it\'ll just bounce right back up into your hands.',
         'IntermediatePaperLvl1' => 'Not all books turn out to be worth keeping. Sometimes it makes sense just to wipe the slate clean and start over. And frankly, did you ever finish that 1000-pager?',
@@ -40656,9 +41013,9 @@ This bakery is equipped with optimized ovens and extra-precise hourglasses.',
         'IronMineProdBoost' => 'With this extractor, it\'s easy as pie to extract iron ore from deposits.',
         'IronMine_Mini' => 'A tribute to honor the infamous Iron Mine!',
         'IronOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'IronOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working iron.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'IronOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'IronOreLvl1' => 'An overseas mining company is selling large amounts of iron ore. You\'ve never heard of them before, but they appear to be professional and trustworthy.',
         'IronSwordsLvl1' => 'Basic swords, the likes of which are generally handed out to militia in times of need. They can be efficiently wielded with little to no training.',
         'IronWilledGeologist' => 'This fellow showed up here, determined to become the best geologist ever. He\'s practiced his entire life, and has developed a knack for finding bountiful iron deposits.',
@@ -40775,9 +41132,9 @@ He can help you gain building space by demolishing certain rock formations and s
         'PlanksLvl1' => 'Essential for the ambitious builder - a bountiful package of handy planks.',
         'PlanksLvl2' => 'After the refurbishment of all your residences, the good old wooden floor was replaced by a stone floor. So now there\'s a huge amount of planks in good merchantable quality and condition looking for a new owner. Can you find them a new home?',
         'PlatinumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'PlatinumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the closely guarded secrets of working platinum.
-Can be exchanged at the Mayor\'s house for a tome.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'PlatinumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'PlatinumOreLv1' => 'Platinum is a very rare metal. It can only be obtained in an exotic area.',
         'PlatinumSwordsLvl1' => 'Considering the rarity of platinum, it comes as no surprise that only the best swords for the most elite swordsmen are forged from it. Their durability is outstanding, and a single sword will not blunt for a lifetime.',
         'PlayerCavExpeditionCampLvl03' => 'A large Cavalry camp to boost the defences of your claimed colonies. Can be placed when building up a colony\'s defences. Troops not included.',
@@ -40835,12 +41192,14 @@ You can give Gold Fever to your miners! You can also offer it to your friends!',
         'QuestStart_ANewStone' => 'A young boy was playing on the beach and found a very beautiful stone. But what kind of stone is it? And is it valuable?',
         'QuestStart_Harbour' => 'Settlers from the continent had to flee to the far-away Tavos archipelago to start a new life there. But they need more settlers to assist them on their epic journey.',
         'QuestStart_MysteriousCoin' => 'For some reason holding it makes you feel uneasy.',
+        'QuestStart_OpeningNewSeaRoutes' => 'A questline to expand the harbor and establish new routes to distant lands.',
         'QuestStart_OreRefinery' => 'An epic quest to uncover the secrets of metalworking from distant civilizations.',
         'QuestStart_SavetheDeers' => 'The deer population is shrinking! You\'ll need to figure out what\'s causing it, and find some way of restoring the natural balance. Find the source of the problem, and help the deers to recover.',
         'QuestStart_SilkCat' => 'This leather collar looks very expensive. It appears someone has attached a message to it?',
         'QuestStart_TheLittlePanda' => 'He\'s frightened and malnourished.',
         'QuestStart_WeddingInvitation' => 'You recognize the crest of a neighbouring kingdom.',
         'QuestStart_WolfPuppy' => 'A young girl was playing in the forest and found a little, wounded puppy. Help her nurse the puppy back to health!',
+        'QuestionableLab' => 'A peculiar laboratory where questionable experiments produce powerful alchemical effects.',
         'RabbitFood' => 'Everyone knows that rabbit food is an aphrodisiac. This makes it ideal for increasing the population.',
         'RabbitsLuckCharm' => 'If you have a rabbit lucky charm in your workyard, nothing will break and no workers will be injured.',
         'RangerHut' => 'A high vantage point that allows rangers to take care of the local fauna.',
@@ -40996,9 +41355,9 @@ But you can\'t argue with results.',
         'TitanicGeologist' => 'A dignified geologist who specializes in titanium and takes great pride in his work.',
         'TitaniumMine_Mini' => 'This tribute honors all the stout titanium miners. Raise your pickaxe in celebration of this valuable resource.',
         'TitaniumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
-Can be exchanged at the Mayor\'s house for a manuscript.',
-        'TitaniumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
-Can be exchanged at the Mayor\'s house for a manuscript.',
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'TitaniumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'TitaniumSwordsLvl1' => 'These swords are not made from ordinary titanium, but from titanium-based Damascus steel. Its tell-tale flowing patterns show both the sword\'s beauty, and its incredible durability and sharpness.',
         'TokenCoinage' => 'Whilst conducting a wide range of experiments in an attempt to find a stronger metal, a new way of producing tokens was discovered instead. While still an expensive and elaborate process, it provides an additional path to those precious tokens.',
         'TokenLvl1' => 'This resource is accepted by a lot of traders. If you don’t have enough, this package can help you afford the goods you need.',
@@ -41215,6 +41574,7 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'AdventureWhirlwind' => '"Attacking from all sides guarantees success."',
         'AdventureWitchOfTheSwamp' => '"The swamps are calling."',
         'AirBundle' => '“Let’s Celebrate!”',
+        'AlchemicalGeologist' => '"Not all that glitters is... ahem... starts as gold."',
         'AnimalBuff_ghosts' => '"They\'re here"',
         'AnimalBuff_zombies' => '"Oops"',
         'Anniversary2019General' => '"That is a huge army!"',
@@ -41509,6 +41869,7 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'ChangeDefaultSkinBuffMasonPermanent' => '"A style so old that it\'s in again"',
         'ChangeDefaultSkinBuffWellPermanent' => '"Retro is forever"',
         'ChangeDefaultSkinBuffWoodcutterPermanent' => '"No need for nostalgia glasses"',
+        'ChangeDefaultSkin_Anniversary2026_MayorsHouse_perm' => '"Still looks as good as new."',
         'ChangeDefaultSkin_ArtMuseum_blue_permanent' => '“I don’t get modern art!”',
         'ChangeDefaultSkin_ChristmasBarracks_permanent' => '"Raising the season’s spirits"',
         'ChangeDefaultSkin_ChristmasProvisionHouse_permanent' => '"Raising the season’s spirits"',
@@ -41569,6 +41930,7 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'ChangeSkin_Elari_Residence_temp' => '"The Elari are new allies!"',
         'ChangeSkin_Elari_TrainingGrounds_temp' => '"The Elari are new allies!"',
         'ChangeSkin_Elari_Warehouse_temp' => '"The Elari are new allies!"',
+        'ChangeSkin_Halloween2026_Harbour_perm' => '"Even a lost soul needs a harbor to return to every now and then."',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => '"Eight legs is at least four too many”',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_long' => '"Cold sea view"',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_permanent' => '"Cold sea view"',
@@ -41883,6 +42245,9 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'Halloween2019General' => '"Bow to me!"',
         'Halloween2021Bundle1' => '"Trick? Nah! Treat? Oh, yeah!"',
         'Halloween2021Bundle2' => '"Lift your spirits!"',
+        'HalloweenBundle2026_Large' => '"Do you dare to look inside?"',
+        'HalloweenBundle2026_Medium' => '"Do you dare to look inside?"',
+        'HalloweenBundle2026_Small' => '"Do you dare to look inside?"',
         'HalloweenGeneral' => '"An offer you can\'t refuse"',
         'HalloweenGeneralDracul' => '"You look pale. Have you not slept well?"',
         'HalloweenRefill' => '"If we just had enough of these little things…"',
@@ -41890,6 +42255,7 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'HalloweenResourceLvl2' => '"Did the pumpkin stick its tongue out at me?"',
         'HalloweenResourceLvl3' => '"A horde of pumpkins!"',
         'HarborTowerWarehouse' => '“You know you want it.”',
+        'HarbourAid' => '"Safe passage makes for good business."',
         'HardCurrencyLvl1' => '"Thank you for testing, you\'re the best!"',
         'HardPlanksLvl1' => '"If you want to construct really impressive buildings."',
         'HardPlanksLvl2' => '"I were a blockhead."',
@@ -41950,6 +42316,7 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'IncreaseMaxBuildingsLvl1' => '"So much paperwork..."',
         'IncreaseMaxBuildingsLvl2' => '"Here you go... now... where was I?"',
         'IncreaseMaxBuildings_EpicRaid' => '"Even more paperwork..."',
+        'IncreaseSpecialistGroupSize5' => 'The More, the Merrier!',
         'InflatableResidence' => '“It\'s so comfortable, you could even sleep on the floor.”',
         'InflatableStorehouse' => '“Great for storing fragile stuff.”',
         'IntermediatePaperLvl1' => '"Return after reading"',
@@ -42117,12 +42484,14 @@ Get this event-exclusive bundle to prove your love to - ahem - yourself.',
         'QuestStart_ANewStone' => '"Sparkle, sparkle little stone..."',
         'QuestStart_Harbour' => '"A gate to new adventures."',
         'QuestStart_MysteriousCoin' => '"Shiny little coin"',
+        'QuestStart_OpeningNewSeaRoutes' => '"Distant shores are waiting. We just need a way to reach them."',
         'QuestStart_OreRefinery' => '"We must travel far to learn how they do it."',
         'QuestStart_SavetheDeers' => '"Oh deer..."',
         'QuestStart_SilkCat' => '"Shouldn\'t there be a cat attached to that?"',
         'QuestStart_TheLittlePanda' => '"Cute and Fluffy"',
         'QuestStart_WeddingInvitation' => '"This will be the best party ever"',
         'QuestStart_WolfPuppy' => '"Woof, woof.... grrrrrr"',
+        'QuestionableLab' => '"The methods may be questionable, but the results speak for themselves."',
         'RabbitFood' => '"Like animals..."',
         'RabbitsLuckCharm' => '"Almost as effective as a horseshoe."',
         'RangerHut' => '“I love the smell of wildlife in the morning”',
@@ -42823,7 +43192,7 @@ Please note: If you cancel this adventure, you cannot go back to it.',
         'AdventureStealingFromTheRich02' => 'Type: Mission
 Difficulty: 7
 Players: 1
-Theme: Classic
+Theme: Classical
 Please note: If you cancel this adventure, you cannot get it back.',
         'AdventureStormRecovery' => 'Type: Scenario
 Difficulty: 10
@@ -42957,9 +43326,9 @@ Players: 1
 Theme: Classical
 Please note: If you cancel this adventure, you cannot go back to it.',
         'AdventureTraitors02' => 'Type: Mission
-Difficulty: 7
+Difficulty: 6
 Players: 1
-Theme: Classic
+Theme: Classical
 Please note: If you cancel this adventure, you cannot get it back.',
         'AdventureVictorTheVicious' => 'Type: Mission
 Difficulty: 7
@@ -42995,6 +43364,8 @@ Please note: If you cancel this adventure, you cannot go back to it.',
 
 • 10x Weak Point Potion
 • 10x Ranged Support',
+        'AlchemicalGeologist' => 'Practises the high art of transmutation: Searches at 50% task speed, but has a chance to obtain additional gold ore upon finding other metal deposits.
+Found metal deposits can be mined three times as fast. Does not stack with skills.',
         'AnimalBuff_ghosts' => 'Zone Effect: Replaces wild animals with ghosts
 Duration: 7 days (10.5 days on friend/guild member)
 Note: Can be combined with other animal-replacing buffs. Takes priority over event animals',
@@ -43600,8 +43971,10 @@ Effect: Produces 2x copper without depleting deposit
 Time: 3 min.
 Size: 2x2
 Upgrades: 5, which increase output',
-        'BronzeOreKnowledge1' => 'Apply to the Industrial Ore Refinery to unlock Copper Refinement I, or apply to the Mayor\'s house for a manuscript.',
-        'BronzeOreKnowledge2' => 'Apply to the Industrial Ore Refinery to unlock Copper Refinement II, or apply to the Mayor\'s house for a manuscript.',
+        'BronzeOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'BronzeOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working copper.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'BuffAd_Easter2015' => 'Type: Scenario
 Difficulty: 3
 Players: 1
@@ -43902,24 +44275,21 @@ Size: 2x2',
         'BuildingFarmfield_02' => 'Type: Deposit, refillable
 Effect: Contains 3,000 wheat
 Size: 2x2',
-        'BuildingFarmfield_Halloween_01' => 'Type: Workyard/Deposit, refillable
+        'BuildingFarmfield_Halloween_01' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 45 Pumpkins
-Duration: 5 hours 20 min.
+Duration: 5 hours  20 min.
 Size: 2x2
-
-Will not be refunded if demolished!',
-        'BuildingFarmfield_Halloween_02' => 'Type: Workyard/Deposit, refillable
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
+        'BuildingFarmfield_Halloween_02' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 80 Pumpkins
 Duration: 2 hours 40 min.
 Size: 2x2
-
-Will not be refunded if demolished!',
-        'BuildingFarmfield_Halloween_03' => 'Type: Workyard/Deposit, refillable
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
+        'BuildingFarmfield_Halloween_03' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 100 Pumpkins
 Duration: 40 min.
 Size: 2x2
-
-Will not be refunded if demolished!',
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
         'BuildingFirebow3_Deco' => 'Type: Decoration, recurring
 Size: 1x1',
         'BuildingFloatingResidence' => 'Type: Residence, recurring
@@ -44521,6 +44891,10 @@ Reusable: Can be removed and reapplied at any time',
 Target: Woodcutter
 Duration: Permanent
 Reusable: Can be removed and reapplied at any time',
+        'ChangeDefaultSkin_Anniversary2026_MayorsHouse_perm' => 'Effect: Changes appearance to "Three Decades Legacy"
+Target: Mayor\'s House
+Duration: Permanent
+Reusable: Can be removed and reapplied at any time',
         'ChangeDefaultSkin_ArtMuseum_blue_permanent' => 'Effect: Changes appearance to "Blue"
 Target: Art Museum
 Duration: Permanent
@@ -44776,6 +45150,10 @@ Reusable: No',
 Target: 2x2 land based Storehouses
 Duration: 15 days
 Reusable: No',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Effect: Changes appearance to "Lost Souls"
+Target: Harbor
+Duration: Permanent
+Reusable: Can be removed and reapplied at any time',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => 'Effect: Changes appearance to "Haunted Spider Warehouse"
 Target: 2x2 land-based Storehouses
 Duration: 5 days
@@ -45961,8 +46339,10 @@ Effect: Produces 2 Gold Ore without depleting deposit
 Duration: 9 min. 36 sec.
 Size: 2x2
 Upgrades: 5, which increase output',
-        'GoldOreKnowledge1' => 'Apply to the Industrial Ore Refinery to unlock Gold Refinement I, or apply to the Mayor\'s house for a manuscript.',
-        'GoldOreKnowledge2' => 'Apply to the Industrial Ore Refinery to unlock Gold Refinement II, or apply to the Mayor\'s house for a manuscript.',
+        'GoldOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'GoldOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working gold.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'GoldOreLvl1' => 'You get:
 • 500 Gold ore',
         'GoldheartedGeologist' => 'Gold-hearted: Finds gold ore deposits of twice the normal size, in half the normal time, and refills another random gold deposit with 100 gold ore after a successful search.',
@@ -46062,6 +46442,48 @@ You receive a Jolly Geologist!',
 1x General Loudmouth
 10x Weak Point Potion
 10x Ranged Support',
+        'HalloweenBundle2026_Large' => 'Contains the following items:
+1x Ghost General
+1x Man Eating Plant, Aurie the Third
+1x Otherworldly Shack
+1x Dr Totenstein Dwelling
+3x Priority Sailing Order
+1x Prestigious Friend Buff
+2x Medipack
+6x Witches\' Familiars
+6x The Headless Horseman
+10x Rain of Flaming Arrows
+10x Elixir
+10x Barazek
+10x Mr. Myers
+10x Bucket of Candy',
+        'HalloweenBundle2026_Medium' => 'Contains the following items:
+1x Ghost Explorer
+1x Ghost Lantern
+1x Longboat Storehouse
+2x Priority Sailing Order
+1x Prestigious Friend Buff
+2x Medipack
+4x Witches\' Familiars
+4x The Headless Horseman
+10x Rain of Flaming Arrows
+10x Elixir
+10x Barazek
+10x Mr. Myers
+10x Bucket of Candy',
+        'HalloweenBundle2026_Small' => 'Contains the following items:
+1x Pumpkin Mansion
+1x Grout Tribute
+1x Priority Sailing Order
+1x Prestigious Friend Buff
+2x Medipack
+2x Witches\' Familiars
+2x The Headless Horseman
+10x Elixir
+10x Barazek
+10x Rain of Flaming Arrows
+10x Mr. Myers
+10x Bucket of Candy',
         'HalloweenGeneral' => '• Recovers twice as quickly from defeat
 • Travels twice as quickly to adventures',
         'HalloweenGeneralDracul' => 'General:
@@ -46079,6 +46501,9 @@ Skills:
         'HalloweenResourceLvl3' => 'You get:
 • 4200 Pumpkins',
         'HarborTowerWarehouse' => 'Blueprints for a very rare, very coveted storage facility.',
+        'HarbourAid' => 'Type: Support Decoration, recurring
+Effect: +10% harbor production speed
+Size: 1x1, placeable on water',
         'HardCurrencyLvl1' => '10,000 gems',
         'HardPlanksLvl1' => 'You get:
 • 500 hardwood planks',
@@ -46236,7 +46661,7 @@ Buffs residences within range. Triggers island-wide effects based on the number 
 20 residences: Increases production speed by 25%
 25 residences: Increases production speed by 50%
 Duration: 12 hours
-Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
+Targets: Adventure Bookbinder, Artificer Study, Balloon Market, Blacktree, Bookbinder, Candy Factory, Carnival Grounds, Chocolateer, Coffee Shop, Command Centre, Fluffy Butte Logistics Office, Harbor, Jewel Crafter Workshop, Laboratory, Laboratory of Questionable Experiments, Lazaret, Lover\'s Statue, Oil Mill, Oil Refinery, Prospector Workshop, Provision House, Rarity Provision House, Retirement Village, Romantic Restaurant, Siege Workshop, Smokehouse, Snack Stand, Stone Depot, Stronghold, Toy Factory, Wedding Chapel, Witch Coven',
         'IglooStorehouse' => 'Stores up to 40,000 of each resource.
 Size: 2x2',
         'ImprovedBakery' => 'Type: Workyard, recurring
@@ -46287,6 +46712,7 @@ Upgrades: 6, which increase output/input',
         'IncreaseMaxBuildings_EpicRaid' => 'Use on the mayor\'s house
 
 • Increase maximum building limit by 5',
+        'IncreaseSpecialistGroupSize5' => 'Apply this buff to the tavern to allow 5 more explorers to join a group. This permanently increases the maximum size of your current and future explorer groups.',
         'InflatableResidence' => '+160 population limit
 Size: 2x2',
         'InflatableStorehouse' => 'Stores up to 40,000 of each resource
@@ -46306,8 +46732,10 @@ Duration: 24 hours (36 hours on friend/guild member)',
         'IronMine_Mini' => 'Effect: +1 Iron Ore
 Duration: 20min
 Size: 1x1',
-        'IronOreKnowledge1' => 'Apply to the Industrial Ore Refinery to unlock Iron Refinement I, or apply to the Mayor\'s house for a manuscript.',
-        'IronOreKnowledge2' => 'Apply to the Industrial Ore Refinery to unlock Iron Refinement II, or apply to the Mayor\'s house for a manuscript.',
+        'IronOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'IronOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working iron.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'IronOreLvl1' => 'You get:
 • 500 Iron ore',
         'IronWilledGeologist' => '• Finds iron ore deposits of twice the normal size, in half the normal time',
@@ -46870,8 +47298,10 @@ Prolonged:
 Weapons (2x / 4x Platinum Swords or 1x / 2x Archebuses or 1x / 2x Cannon) ≈ 4.9%',
         'PlanksLvl1' => 'You get:
 • 100 Planks',
-        'PlatinumOreKnowledge1' => 'Apply to the Industrial Ore Refinery to unlock Platinum Refinement I, or apply to the Mayor\'s house for a manuscript.',
-        'PlatinumOreKnowledge2' => 'Apply to the Industrial Ore Refinery to unlock Platinum Refinement II, or apply to the Mayor\'s house for a manuscript.',
+        'PlatinumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'PlatinumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working platinum.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'PlatinumOreLv1' => 'You get:
 • 500 platinum ore',
         'PlayerCavExpeditionCampLvl03' => 'Adds one Cavalry stronghold to a conquered colony while building up its defences.
@@ -47224,10 +47654,13 @@ Size: 2x2
         'QuestStart_Harbour' => 'Effect: Starts the quest "Support for Tavos"
 (You can find the quest in the "main quests" category)',
         'QuestStart_MysteriousCoin' => 'Effect: Starts the quest "The Mysterious Coin"',
+        'QuestStart_OpeningNewSeaRoutes' => 'A questline to upgrade the harbor and unlock new productions.
+Effect: Starts the questline "Opening New Sea Routes".
+Reward: Unlocks harbor level 3 and its new productions.',
         'QuestStart_OreRefinery' => 'An epic quest to unlock the Industrial Ore Refinery
 Type: Special Workyard
 Size: 3x3
-Effect: processes 10 units of metal ore to increase their yield by 10% per level.
+Effect: Processes 10 units of metal ore to increase their yield by 20/30/50% per level.
 Additional efficiency levels and ore types are unlocked via quests.
 Requires fuel to work.
 Unaffected by Epic Workyard buffs.',
@@ -47237,6 +47670,10 @@ This quest is based on the eponymous "Die larsianische Seidenkatze", written by 
         'QuestStart_TheLittlePanda' => 'Effect: Starts the quest "The Little Panda"',
         'QuestStart_WeddingInvitation' => 'Effect: Starts the quest "The Wedding Invitation"',
         'QuestStart_WolfPuppy' => 'Effect: Starts the quest "The Wolf Puppy"',
+        'QuestionableLab' => 'Type: Intelligence, recurring
+Effect: Produces a variety of powerful and unique buffs.
+Levels: 3. Higher levels improve existing buffs and unlock new ones.
+Size: 2x3',
         'RabbitFood' => 'Use on meat deposits:
 • Add 1000 meat',
         'RabbitsLuckCharm' => 'Effect: +200% output
@@ -48019,8 +48456,10 @@ Has a chance to bring back titanium ore refills after successful searches. Addit
 Duration: 48 min
 
 Size 1x1',
-        'TitaniumOreKnowledge1' => 'Apply to the Industrial Ore Refinery to unlock Titanium Refinement I, or apply to the Mayor\'s house for a manuscript.',
-        'TitaniumOreKnowledge2' => 'Apply to the Industrial Ore Refinery to unlock Titanium Refinement II, or apply to the Mayor\'s house for a manuscript.',
+        'TitaniumOreKnowledge1' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a manuscript.',
+        'TitaniumOreKnowledge2' => 'Notes recovered from distant lands, uncovering the secrets of working titanium.
+Can be delivered to the Industrial Ore Refinery for upgrade quests, or exchanged at the Mayor\'s house for a tome.',
         'TokenCoinage' => 'Type: Workyard, recurring
 Effect: Produces 1 Token from 224 Oil and 32 Titanium
 Duration: 3.5 days
@@ -48862,6 +49301,7 @@ Amount: 3',
         'AdventureWhirlwind' => 'Whirlwind',
         'AdventureWitchOfTheSwamp' => 'Witch of the Swamp',
         'AirBundle' => 'Air Bundle',
+        'AlchemicalGeologist' => 'Alchemical Geologist',
         'AnimalBuff_ghosts' => 'Ouija Board',
         'AnimalBuff_zombies' => 'Zombie Bite',
         'Anniversary2019General' => 'Older Gemini General',
@@ -49156,6 +49596,7 @@ Amount: 3',
         'ChangeDefaultSkinBuffMasonPermanent' => 'Skin: Mason (Retro)',
         'ChangeDefaultSkinBuffWellPermanent' => 'Skin: Well (Retro)',
         'ChangeDefaultSkinBuffWoodcutterPermanent' => 'Skin: Woodcutter (Retro)',
+        'ChangeDefaultSkin_Anniversary2026_MayorsHouse_perm' => 'Skin: Mayor\'s House (Three Decades Legacy)',
         'ChangeDefaultSkin_ArtMuseum_blue_permanent' => 'Colour: Art Museum, Blue',
         'ChangeDefaultSkin_ChristmasBarracks_permanent' => 'Skin: Barracks (Christmas)',
         'ChangeDefaultSkin_ChristmasProvisionHouse_permanent' => 'Skin: Provision Houses (Christmas)',
@@ -49216,6 +49657,7 @@ Amount: 3',
         'ChangeSkin_Elari_Residence_temp' => '15 Day Skin: Residences (Elari Residence)',
         'ChangeSkin_Elari_TrainingGrounds_temp' => '15 Day Skin: Barracks (Elari Training Grounds)',
         'ChangeSkin_Elari_Warehouse_temp' => '15 Day Skin: Storehouses (Elari Warehouse)',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Skin: Harbor (Lost Souls)',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => '15 Day Skin: Store Houses (Haunted Spider Warehouse)',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_long' => '15 Day Skin: Improved Floating Residence (Frozen Over)',
         'ChangeSkin_ImprovedFloatingResidenceWinterSkin_Shop_permanent' => 'Skin: Improved Floating Residence (Frozen Over)',
@@ -49533,6 +49975,9 @@ Amount: 3',
         'Halloween2019General' => 'Younger Gemini General',
         'Halloween2021Bundle1' => 'Horrific Halloween Bundle',
         'Halloween2021Bundle2' => 'Terrorific Halloween Bundle',
+        'HalloweenBundle2026_Large' => 'Creepy Chest',
+        'HalloweenBundle2026_Medium' => 'Creepy Box',
+        'HalloweenBundle2026_Small' => 'Creepy Bag',
         'HalloweenGeneral' => 'Grim Reaper General',
         'HalloweenGeneralDracul' => 'Lord Dracul',
         'HalloweenRefill' => 'Omniseeds',
@@ -49540,6 +49985,7 @@ Amount: 3',
         'HalloweenResourceLvl2' => 'A Basket of Pumpkins',
         'HalloweenResourceLvl3' => 'Cart Full of Pumpkins',
         'HarborTowerWarehouse' => 'Harbour Tower',
+        'HarbourAid' => 'Bell Buoy',
         'HardCurrencyLvl1' => 'Gems for Test',
         'HardPlanksLvl1' => 'Hardwood Planks',
         'HardPlanksLvl2' => 'Extra Hardwood Planks',
@@ -49601,6 +50047,7 @@ Certificate',
         'IncreaseMaxBuildingsLvl1' => '10 Building Licences',
         'IncreaseMaxBuildingsLvl2' => '50 Building Licences',
         'IncreaseMaxBuildings_EpicRaid' => '5 Building Licences',
+        'IncreaseSpecialistGroupSize5' => 'Increase explorer group size',
         'InflatableResidence' => 'Inflatable Residence',
         'InflatableStorehouse' => 'Inflatable Storehouse',
         'IntermediatePaperLvl1' => 'Well-worn Volumes',
@@ -49769,12 +50216,14 @@ Certificate',
         'QuestStart_ANewStone' => 'Shiny Gemstone',
         'QuestStart_Harbour' => 'The Harbor Endeavor',
         'QuestStart_MysteriousCoin' => 'An Intriguing Coin',
+        'QuestStart_OpeningNewSeaRoutes' => 'Quest: Opening New Sea Routes',
         'QuestStart_OreRefinery' => 'Quest: Exotic Metallurgy',
         'QuestStart_SavetheDeers' => 'Deer Tracker',
         'QuestStart_SilkCat' => 'Elaborate Cat Collar',
         'QuestStart_TheLittlePanda' => 'A Little Panda',
         'QuestStart_WeddingInvitation' => 'An Invitation to a Royal Wedding',
         'QuestStart_WolfPuppy' => 'Lost Puppy',
+        'QuestionableLab' => 'Laboratory of Questionable Experiments',
         'RabbitFood' => 'Rabbit Food',
         'RabbitsLuckCharm' => 'Rabbit Lucky Charm',
         'RangerHut' => 'Ranger Watchtower',
@@ -50577,6 +51026,7 @@ Please note: If you cancel the adventure you cannot go back to it.',
 
 • 10x Weak Point Potion
 • 10x Ranged Support',
+        'AlchemicalGeologist' => 'A geologist specialised in alchemy',
         'AnimalBuff_Ghosts' => 'Zone Effect: Replaces wild animals with ghosts
 Duration: 7 days (10.5 days on friend/guild member)',
         'AnimalBuff_zombies' => 'Zone Effect: Replaces wild animals with zombies
@@ -50896,24 +51346,27 @@ Size: 2x2',
         'BuildingFarmfield_02' => 'Type: Deposit, refillable
 Effect: Contains 3,000 wheat
 Size: 2x2',
-        'BuildingFarmfield_Halloween_01' => 'Type: Workyard/Deposit, refillable
+        'BuildingFarmfield_Halloween_01' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 45 Pumpkins
-Duration: 5 hours 20 min.
+Duration: 5 hours  20 min.
 Size: 2x2
 
-Will not be refunded if demolished!',
-        'BuildingFarmfield_Halloween_02' => 'Type: Workyard/Deposit, refillable
+
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
+        'BuildingFarmfield_Halloween_02' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 80 Pumpkins
 Duration: 2 hours 40 min.
 Size: 2x2
 
-Will not be refunded if demolished!',
-        'BuildingFarmfield_Halloween_03' => 'Type: Workyard/Deposit, refillable
+
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
+        'BuildingFarmfield_Halloween_03' => 'Type: Workyard / Deposit, refillable
 Effect: Produces 1 Pumpkin, contains 100 Pumpkins
 Duration: 40 min.
 Size: 2x2
 
-Will not be refunded if demolished!',
+
+Cannot be torn down or moved once built. Will be automatically removed from the island after the event has ended.',
         'BuildingFirebow3_Deco' => 'Type: Decoration, recurring
 Size: 1x1',
         'BuildingFloatingResidence' => 'Type: Residence, recurring
@@ -51405,6 +51858,7 @@ Reusable: Can be removed and reapplied at any time',
 Target: Woodcutter
 Duration: Permanent
 Reusable: Can be removed and reapplied at any time',
+        'ChangeDefaultSkin_Anniversary2026_MayorsHouse_perm' => 'A permanent skin for the Mayor\'s house',
         'ChangeDefaultSkin_ArtMuseum_blue_permanent' => 'Effect: Changes appearance to "Blue"
 Target: Art Museum.
 Duration: Permanent
@@ -51542,8 +51996,8 @@ Duration: 5 days
 Reusable: No',
         'ChangeSkinBuffExcelsiorHalloweenPermanent' => 'Effect: Changes appearance to "Halloween"
 Target: The Excelsior
-Duration: 5 days
-Reusable: No',
+Duration: Permanent
+Reusable: Can be removed and reapplied at any time',
         'ChangeSkinBuffExcelsiorOriginal' => 'Effect: Changes appearance to "Original"
 Target: The Excelsior
 Duration: Permanent
@@ -51644,6 +52098,10 @@ Reusable: No',
 Target: 2x2 land based Storehouses
 Duration: 15 days
 Reusable: No',
+        'ChangeSkin_Halloween2026_Harbour_perm' => 'Effect: Changes appearance to "Lost Souls"
+Target: Harbor
+Duration: Permanent
+Reusable: Can be removed and reapplied at any time',
         'ChangeSkin_HauntedSpiderWarehouse_temp' => 'Effect: Changes appearance to "Haunted Spider Warehouse"
 Target: 2x2 land-based Storehouses
 Duration: 15 days
@@ -52339,6 +52797,9 @@ Size: 1x1',
 • Rogue Wardens: Defensive units gain flanking and 10% increased accuracy.',
         'Halloween2021Bundle1' => 'Treat yourself with this horrifyingly useful set of buildings, specialists and buffs.',
         'Halloween2021Bundle2' => 'Get the Halloween Spirit going with this convenient bundle.',
+        'HalloweenBundle2026_Large' => 'A large Halloween-themed bundle',
+        'HalloweenBundle2026_Medium' => 'A medium Halloween-themed bundle',
+        'HalloweenBundle2026_Small' => 'A small Halloween-themed bundle',
         'HalloweenGeneral' => 'General:
 • Recovers twice as quickly from defeat.
 • Travels twice as quickly to adventures.',
@@ -52355,6 +52816,7 @@ Skills:
         'HarborTowerWarehouse' => 'Type: Storage, recurring
 Effect: +3,000 storage
 Size: 2x2',
+        'HarbourAid' => '1x1 Support Decoration',
         'HardPlanksLvl1' => 'Get 500 hardwood planks',
         'HardPlanksLvl2' => 'Get 500 hardwood planks',
         'HardWoodLvl1' => 'Get 100 hardwood',
@@ -52480,6 +52942,7 @@ Upgrades: 6, which increase output/input',
         'IncreaseMaxBuildingsLvl1' => 'Use on the mayor\'s house and increase maximum building limit by 10.',
         'IncreaseMaxBuildingsLvl2' => 'Use on the mayor\'s house and increase maximum building limit by 50.',
         'IncreaseMaxBuildings_EpicRaid' => 'Use on the mayor\'s house and increase the maximum building limit by 5.',
+        'IncreaseSpecialistGroupSize5' => 'Allows 5 more explorers to join each group.',
         'InflatableResidence' => '+160 population limit
 Size: 2x2',
         'InflatableStorehouse' => 'Stores up to 40,000 of each resource
@@ -52849,9 +53312,11 @@ Size: 2x2
 2 Upgrades',
         'QuestStart_ANewStone' => 'Effect: Starts the quest "A New Gemstone"',
         'QuestStart_Harbour' => 'Effect: Starts the quest "Support for Tavos"',
+        'QuestStart_OpeningNewSeaRoutes' => 'A questline that unlocks a new harbor upgrade level.',
         'QuestStart_OreRefinery' => 'A questline that unlocks a 3x3 Special Workyard',
         'QuestStart_SavetheDeers' => 'Effect: Starts the quest "Save the Deers"',
         'QuestStart_WolfPuppy' => 'Effect: Starts the quest "The Wolf Puppy"',
+        'QuestionableLab' => '2x3 Intelligence Building',
         'RabbitFood' => 'Use on meat deposit:
 • Add 1000 meat',
         'RabbitsLuckCharm' => 'Effect: +200% output
@@ -53432,6 +53897,7 @@ Amount: 3',
         'AdditionalAdmiralShop' => 'Marshal',
         'Admiral' => 'Marshal',
         'Admiral2' => 'Marshal',
+        'AlchemicalGeologist' => 'Alchemical Geologist',
         'Anniversary2019General' => 'Older Gemini General',
         'ArcheologistGeologist' => 'Archeological Geologist',
         'AssassinGeneral' => 'Cloaked General',
@@ -53706,6 +54172,8 @@ Other Rewards: Unique Resources, zone wide buffs',
         'GuildDisbandDisabeldTooltip' => 'To disband the guild the following requirements have to be fulfilled:
 - you have to be the guild leader
 - the guild must only have one member',
+        'HarbourUpgrade_UpgradeLvl3' => 'Harbor upgrade
+Unlocks harbor level 3',
         'HelpReset' => 'Reset the help windows. If you do, all help windows will be shown again.',
         'Letter' => 'Content: Quest chain
 Main Reward: Experience points
@@ -53824,6 +54292,9 @@ Condition: 3 active Valentine\'s Cards',
 Unlocks Witch Coven level 2 upgrade',
         'WitchCovenUpgrade_Upgrade2' => 'Grimoire of Blacker Magic
 Unlocks Witch Coven level 3 upgrade',
+        'WitchCovenUpgrade_Upgrade3' => 'Grimoire of Blackest Magic
+Unlocks Witch Coven level 4 upgrade',
+        'ZoneTimedBuffCannotReplaceHint' => 'This buff cannot currently be used while any of the following buffs are active: {0}',
         'cancelZoneBuff' => 'Cancel this buff early',
         'changelog' => 'Changelog',
         'disabledCategory' => 'Requirement: level {0}',
