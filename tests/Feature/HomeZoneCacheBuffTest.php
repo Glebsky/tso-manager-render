@@ -193,6 +193,11 @@ class HomeZoneCacheBuffTest extends TestCase
         $account = $this->account([self::building(1500)], now()->subMinutes(5), availableBuffs: []);
         $this->parsed['live_zone'] = ['errorCode' => 1001];
 
+        $this->amfMock->shouldReceive('invalidateSession')->twice()->with($account->id);
+        $this->amfMock->shouldReceive('resetClient')->once()->with($account->id);
+        $this->authMock->shouldReceive('resetSession')->once()->with(Mockery::any());
+        $this->authMock->shouldReceive('ensureAuthenticated')->once()->with(Mockery::any(), true);
+
         $payload = [
             'target_scope' => 'self',
             'grid' => 1500,

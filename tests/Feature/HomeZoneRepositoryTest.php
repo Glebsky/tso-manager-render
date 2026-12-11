@@ -358,11 +358,16 @@ final class HomeZoneRepositoryTest extends TestCase
     {
         config(['game.tasks.max_action_attempts' => 2]);
         $account = $this->account(1200);
-        // 1 initial get() read + 3 enterHomeZone() confirmation attempts, all returning 1001.
-        $this->amf->shouldReceive('getZone')->times(4)->with($account)->andReturn('initializing');
-        $this->parser->shouldReceive('parse')->with('initializing')->times(4)->andReturn(['errorCode' => 1001]);
+        // 1 initial get() read + 3 enterHomeZone() + 3 takeOver() + 3 relogin() attempts, all returning 1001.
+        $auth = Mockery::mock(TsoAuthService::class);
+        $auth->shouldReceive('resetSession')->once()->with($account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($account, true);
+        $this->amf->shouldReceive('invalidateSession')->twice()->with($account->id);
+        $this->amf->shouldReceive('resetClient')->once()->with($account->id);
+        $this->amf->shouldReceive('getZone')->times(10)->with($account)->andReturn('initializing');
+        $this->parser->shouldReceive('parse')->with('initializing')->times(10)->andReturn(['errorCode' => 1001]);
 
-        $guard = $this->guard();
+        $guard = new GameSessionGuard(new GameSessionRecovery($auth, $this->amf, $this->parser, $this->zones, new GameClientIdentity));
         $repository = $this->repository(guard: $guard);
 
         $this->expectException(GameServerErrorException::class);

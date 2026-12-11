@@ -598,10 +598,116 @@ final class GameSessionRecoveryTest extends TestCase
     public static function failingZoneConfirmationsDuring1001(): array
     {
         return [
-            '1001 exhausted' => ['still-1001', ['errorCode' => 1001], 3, GameServerErrorException::class],
             'empty buildings' => ['empty-zone', ['errorCode' => 0, 'buildings' => []], 1, RuntimeException::class],
             'transport runtime exception' => ['throw-runtime', null, 1, RuntimeException::class],
         ];
+    }
+
+    public function test_1001_recovery_triggers_takeover_when_enter_home_zone_stays_1001(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldNotReceive('resetSession');
+        $auth->shouldNotReceive('ensureAuthenticated');
+        $amf->shouldReceive('invalidateSession')->once()->with($this->account->id);
+        $amf->shouldNotReceive('resetClient');
+        $amf->shouldReceive('getZone')->times(4)->with($this->account)->andReturn('still-1001', 'still-1001', 'still-1001', 'ready');
+        $parser->shouldReceive('parse')->with('still-1001')->times(3)->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'send_explorer', function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+    }
+
+    public function test_1001_recovery_triggers_takeover_then_single_relogin_when_enter_home_zone_stays_1001(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(7)->with($this->account)->andReturn(
+            'still-1001', 'still-1001', 'still-1001',
+            'after-takeover-1001', 'after-takeover-1001', 'after-takeover-1001',
+            'ready'
+        );
+        $parser->shouldReceive('parse')->with('still-1001')->times(3)->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('after-takeover-1001')->times(3)->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $calls = 0;
+        $result = (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'send_explorer', function () use (&$calls): string {
+            if (++$calls === 1) {
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            }
+
+            return 'ok';
+        });
+
+        $this->assertSame('ok', $result);
+        $this->assertSame(2, $calls);
+    }
+
+    public function test_1001_recovery_aborts_without_replay_when_1001_exhausts_takeover_and_relogin(): void
+    {
+        config(['game.tasks.max_action_attempts' => 3, 'game.tasks.zone_init_retry_delay' => 3]);
+        [$recovery, $auth, $amf, $parser, $zones] = $this->dependencies();
+
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(9)->with($this->account)->andReturn('still-1001');
+        $parser->shouldReceive('parse')->with('still-1001')->times(9)->andReturn(['errorCode' => 1001]);
+
+        $calls = 0;
+
+        try {
+            (new ActionRetryPolicy(new GameSessionGuard($recovery), $zones))->execute($this->account, 'send_explorer', function () use (&$calls): string {
+                $calls++;
+
+                throw new GameServerErrorException(1001, 'Failed to initialize zone');
+            });
+            $this->fail('Expected GameServerErrorException(1001)');
+        } catch (GameServerErrorException $e) {
+            $this->assertSame(1001, $e->getCode());
+            $this->assertSame(1, $calls, 'Must NOT replay action when 1001 exhausts takeover and relogin');
+            $this->assertFalse(GameSessionGuard::isActiveFor((int) $this->account->id));
+        }
+    }
+
+    public function test_account_sync_recovers_persistent_1001_via_takeover_and_single_relogin(): void
+    {
+        [$recovery, $auth, $amf, $parser] = $this->dependencies();
+
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account);
+        $auth->shouldReceive('resetSession')->once()->with($this->account);
+        $auth->shouldReceive('ensureAuthenticated')->once()->with($this->account, true);
+        $auth->shouldReceive('isCaptchaOr2faError')->andReturnFalse();
+        $amf->shouldReceive('invalidateSession')->twice()->with($this->account->id);
+        $amf->shouldReceive('resetClient')->once()->with($this->account->id);
+        $amf->shouldReceive('getZone')->times(4)->with($this->account)->andReturn('init-1', 'init-2', 'init-3', 'ready');
+        $amf->shouldReceive('getFriendList')->once()->with($this->account)->andReturn('');
+        $parser->shouldReceive('parse')->with('init-1')->once()->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('init-2')->once()->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('init-3')->once()->andReturn(['errorCode' => 1001]);
+        $parser->shouldReceive('parse')->with('ready')->once()->andReturn(['errorCode' => 0, 'buildings' => [['id' => 1]]]);
+
+        $zone = (new AccountSyncFetcher($auth, $amf, $parser, $recovery))->fetchZone($this->account);
+
+        $this->assertSame([['id' => 1]], $zone['buildings']);
     }
 
     /**

@@ -116,6 +116,30 @@ readonly class AccountSyncFetcher
 
                     throw new AccountSyncException(__('ui.game_error.1005'), 401);
                 }
+
+                if ($errorCode === 1001 && $attempt >= 2 && $attempt < $maxRetries) {
+                    if (! $identityRecovered) {
+                        $identityRecovered = true;
+                        Log::info("[AccountSync] Zone init error 1001 persists for account #{$account->id}; renewing game identity (attempt {$attempt}/{$maxRetries}).");
+                        try {
+                            $this->sessionRecovery->renewGameIdentity($account, $attemptIdentity);
+                        } catch (SessionBusyException $busy) {
+                            throw new AccountSyncException(__('ui.sync.zone_locked'), 409, [], $busy);
+                        }
+
+                        Sleep::for($retryDelay)->seconds();
+
+                        continue;
+                    }
+
+                    if ($reloginCount < self::MAX_RELOGINS) {
+                        $reloginCount++;
+                        $this->relogin($account, 'zone initialization error 1001 persists on the fresh game session');
+                        Sleep::for(2)->seconds();
+
+                        continue;
+                    }
+                }
             } catch (Exception $e) {
                 Log::warning("[AccountSync] Attempt {$attempt}/{$maxRetries} failed for account #{$account->id}: ".$e->getMessage());
                 $lastException = $e;

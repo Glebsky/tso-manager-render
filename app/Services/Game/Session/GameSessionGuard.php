@@ -212,15 +212,15 @@ final class GameSessionGuard
         } catch (SessionExpiredException|GameServerErrorException $zoneError) {
             $zoneCode = $zoneError instanceof GameServerErrorException ? (int) $zoneError->getCode() : null;
 
-            if ($zoneCode === 1012 && ! $tookOver) {
-                Log::info("[GameSession] {$who}: home-zone confirmation returned 1012; taking the game session over");
+            if (in_array($zoneCode, [1001, 1012], true) && ! $tookOver) {
+                Log::info("[GameSession] {$who}: home-zone confirmation returned {$zoneCode}; taking the game session over");
                 $tookOver = true;
                 $this->takeOver($account, $attemptIdentity, $reloggedIn);
 
                 return;
             }
 
-            if (($zoneError instanceof SessionExpiredException || $zoneCode === 1005 || $zoneCode === 1012) && ! $reloggedIn) {
+            if (($zoneError instanceof SessionExpiredException || in_array($zoneCode, [1001, 1005, 1012], true)) && ! $reloggedIn) {
                 Log::info("[GameSession] {$who}: home-zone confirmation rejected session ({$zoneError->getMessage()}); performing the single forced login");
                 $reloggedIn = true;
                 $this->relogin($account, $tookOver);
